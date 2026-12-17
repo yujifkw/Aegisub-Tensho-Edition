@@ -1,0 +1,27 @@
+{
+	"App" : {
+		"Auto" : {
+			"Check For Updates" : false
+		},
+		"First Start" : true,
+		"Hotkey Migrations" : [
+			{
+				"string" : "placeholder since empty arrays aren't supported"
+			},
+			{
+				"string" : "7035"
+			},
+			{
+				"string" : "7070"
+			},
+			{
+				"string" : "edit/line/duplicate/shift_back"
+			},
+			{
+				"string" : "duplicate -> split"
+			}
+		],
+		"Language" : "",
+		"Local Config" : true
+	}
+}

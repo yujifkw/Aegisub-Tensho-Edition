@@ -1,0 +1,35 @@
+{
+	"name": "Tensho Claro",
+	"dark": false,
+	"ui": {
+		"window": "#f3f3f5",
+		"surface": "#ffffff",
+		"surface2": "#e9e9ed",
+		"text": "#1c1c1e",
+		"text2": "#6a6a72",
+		"border": "rgba(0,0,0,0.12)",
+		"accent": "#4c8dff"
+	},
+	"colour": {
+		"Subtitle Grid/Background/Background": "rgb(255, 255, 255)",
+		"Subtitle Grid/Background/Comment": "rgb(238, 230, 252)",
+		"Subtitle Grid/Background/Inframe": "rgb(255, 251, 230)",
+		"Subtitle Grid/Background/Selected Comment": "rgb(219, 204, 248)",
+		"Subtitle Grid/Background/Selection": "rgb(210, 227, 255)",
+		"Subtitle Grid/Background/Open Fold": "rgb(253, 245, 226)",
+		"Subtitle Grid/Background/Closed Fold": "rgb(250, 230, 190)",
+		"Subtitle Grid/Active Border": "rgb(76, 141, 255)",
+		"Subtitle Grid/Header": "rgb(233, 233, 237)",
+		"Subtitle Grid/Left Column": "rgb(238, 241, 238)",
+		"Subtitle Grid/Lines": "rgb(222, 222, 226)",
+		"Subtitle Grid/Selection": "rgb(28, 28, 30)",
+		"Subtitle Grid/Standard": "rgb(28, 28, 30)",
+		"Subtitle/Background": "rgb(255, 255, 255)",
+		"Schemes/Green/UI/Light": "rgb(110, 190, 130)",
+		"Schemes/Green/UI/Dark": "rgb(18, 24, 20)",
+		"Schemes/Green/UI/Selection": "rgb(30, 70, 45)",
+		"Schemes/Green/UI Focused/Light": "rgb(130, 220, 150)",
+		"Schemes/Green/UI Focused/Dark": "rgb(20, 28, 22)",
+		"Schemes/Green/UI Focused/Selection": "rgb(36, 84, 54)"
+	}
+}

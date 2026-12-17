@@ -1,0 +1,13 @@
+[submodule "third_party/YTSubConverter"]
+	path = third_party/YTSubConverter
+	url = https://github.com/arcusmaximus/YTSubConverter.git
+	ignore = untracked
+[submodule "scripts"]
+	path = scripts
+	url = https://github.com/yujifkw/Aegisub-TenshoScripts.git
+	branch = modificacoes
+[submodule "aegisub"]
+	path = aegisub
+	url = https://github.com/yujifkw/Aegisub.git
+	branch = tensho
+	ignore = untracked

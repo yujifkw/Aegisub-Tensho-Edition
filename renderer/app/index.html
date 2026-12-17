@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Tensho Preview YT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* tema do host (mensagem `theme`): sem ele valem estas cores */
+    :root { --ui-window: #0f0f0f; --ui-surface: #222; --ui-surface2: #333; --ui-text: #ddd; --ui-text2: #999; --ui-border: #555; --ui-accent: #3a6ea5; }
+    html, body { margin: 0; height: 100%; background: var(--ui-window); color: var(--ui-text); font: 13px system-ui, sans-serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 10px; background: var(--ui-surface); flex: none; }
+    button, select, input[type=text] { background: var(--ui-surface2); color: var(--ui-text); border: 1px solid var(--ui-border); border-radius: 4px; padding: 3px 9px; font: inherit; }
+    button, select { cursor: pointer; }
+    button.on { background: var(--ui-accent); border-color: var(--ui-accent); color: #fff; }
+    button:disabled { opacity: .4; cursor: default; }
+    label { display: inline-flex; gap: 5px; align-items: center; }
+    .grp { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+    .num { font-variant-numeric: tabular-nums; opacity: .85; }
+    #file-tools { display: none; gap: 8px; }
+    body.standalone #file-tools { display: inline-flex; }
+    /* painel nativo do Aegisub: velocidade e repetir só existem no renderer, então somem */
+    body.hosted label[title="Velocidade de reprodução"], body.hosted #loop { display: none; }
+    button .approx { font-size: 10px; margin-left: 3px; padding: 0 4px; border-radius: 8px; background: #7a5a00; color: #ffe08a; }
+
+    #stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+    /* #device: o que é escalado (player nu no PC; aparelho com moldura no celular) */
+    #device { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+    #device.phone { background: #000; border: 14px solid #1b1b1b; border-radius: 38px; box-shadow: 0 0 0 2px #444, 0 10px 40px #000; box-sizing: content-box; }
+    #device.phone::after { content: ""; position: absolute; width: 56px; height: 4px; border-radius: 3px; background: #333; left: 50%; top: -9px; margin-left: -28px; }
+    #screen { position: relative; overflow: hidden; width: 100%; height: 100%; background: #212121; border-radius: 24px; }
+    #device:not(.phone) #screen { border-radius: 0; background: #000; }
+    /* retrato: embaixo do player fica o "resto da página" */
+    #page { position: absolute; left: 0; right: 0; bottom: 0; background: #262626; display: none; }
+    #page i { display: block; height: 10px; margin: 18px 16px 0; background: #3a3a3a; border-radius: 5px; }
+    #page i:nth-child(2) { width: 60%; } #page i:nth-child(3) { width: 80%; height: 36px; } #page i:nth-child(4) { width: 40%; }
+    #device.portrait #page { display: block; }
+    #frame { position: absolute; left: 0; top: 0; background: #000; overflow: hidden; }
+    #frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    #player { position: absolute; inset: 0; pointer-events: none; background: transparent; }
+    #badge { display: none; position: absolute; left: 6px; top: 6px; z-index: 99; background: #7a5a00; color: #ffe08a; font-size: 13px; padding: 2px 8px; border-radius: 10px; opacity: .95; pointer-events: none; }
+    #device.approx #badge { display: block; }
+
+    /* barra de tempo */
+    #timebar { flex: none; background: var(--ui-surface); padding: 6px 10px 6px; display: flex; flex-direction: column; gap: 6px; }
+    #track { position: relative; height: 26px; cursor: pointer; touch-action: none; background: #2b2b2b; border-radius: 3px; overflow: hidden; }
+    #track canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #played { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(91, 155, 213, .28); pointer-events: none; }
+    #cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #ff5252; pointer-events: none; }
+    #loopband { position: absolute; top: 0; bottom: 0; background: rgba(255, 193, 7, .25); border-left: 1px solid #ffc107; border-right: 1px solid #ffc107; pointer-events: none; display: none; }
+    #ctrls { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; }
+    #time { width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+    #time.bad { border-color: #ff5252; }
+    #updbar { display: none; flex: none; background: #1d3b57; color: #e6f1fb; padding: 5px 10px; align-items: center; flex-wrap: wrap; gap: 4px 10px; border-bottom: 1px solid #3a6ea5; }
+    #updbar.show { display: flex; }
+    #updbar.err { background: #5a2323; border-color: #a55; }
+    #updbar #updnotes { flex: 1 0 100%; opacity: .85; white-space: pre-wrap; margin: 0; max-height: 90px; overflow: auto; }
+    #updbar .sp { flex: 1; }
+    footer { flex: none; padding: 3px 10px; background: var(--ui-surface); font-size: 12px; opacity: .8; min-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    footer.err { color: #ff8a80; opacity: 1; }
+    footer .warn { color: #ffd54f; }
+
+    /* embutido no VideoBox do Aegisub (Aegisub | YouTube): só o palco, com uma barrinha discreta de visões por cima */
+    body.embedded { position: relative; }
+    body.embedded #updbar, body.embedded #timebar { display: none; }
+    body.embedded header { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 50; padding: 0; background: none; justify-content: center; pointer-events: none; }
+    body.embedded header > :not(#views) { display: none; }
+    body.embedded #views { pointer-events: auto; flex-wrap: wrap; justify-content: center; max-width: 100%; box-sizing: border-box; gap: 2px; padding: 3px; border: 1px solid var(--ui-border); border-radius: 8px;
+      background: color-mix(in srgb, var(--ui-surface) 85%, transparent); opacity: .3; transition: opacity .15s; }
+    body.embedded #views:hover { opacity: 1; }
+    body.embedded #views button { padding: 2px 8px; font-size: 12px; border-radius: 6px; border-color: transparent; background: transparent; white-space: nowrap; }
+    body.embedded #views button.on { background: var(--ui-accent); }
+    body.embedded footer { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--ui-surface) 85%, transparent); }
+    body.embedded footer:empty { display: none; }
+    #novideo { display: none; position: absolute; inset: 0; z-index: 10; align-items: center; justify-content: center; color: var(--ui-text2); font-size: 15px; text-align: center; padding: 20px; }
+    body.embedded.novideo #novideo { display: flex; }
+    body.embedded.novideo #device { display: none; }
+  </style>
+</head>
+<body>
+  <div id="updbar">
+    <span id="updtext"></span>
+    <span class="sp"></span>
+    <button id="updnews" style="display:none">Ver novidades</button>
+    <button id="updapply" style="display:none">Atualizar</button>
+    <button id="updlater" style="display:none">Depois</button>
+    <pre id="updnotes" style="display:none"></pre>
+  </div>
+  <header>
+    <span class="grp" id="views">
+      <button data-view="desktop" title="Tecla 1: player do PC, tamanho padrão">1 Desktop</button>
+      <button data-view="theater" title="Tecla 2: modo cinema">2 Cinema</button>
+      <button data-view="fullscreen" title="Tecla 3: tela cheia">3 Tela cheia</button>
+      <button data-view="app-android" title="Tecla 4: APROXIMADO. Regras do app Android vindas da documentação do YTSubConverter, não de captura: sem sombra, sem opacidade do texto, fonte (Montserrat no lugar da YouTube Sans) e tamanho fixos, caixa escura arredondada.">4 App Android <span class="approx">aprox.</span></button>
+      <button data-view="app-ios" title="Tecla 5: APROXIMADO. Regras do app iOS vindas da documentação do YTSubConverter, não de captura: sem sombra e sem fundo, fonte padrão; respeita opacidade e tamanho.">5 App iOS <span class="approx">aprox.</span></button>
+    </span>
+    <label>Simular opções do espectador
+      <select id="viewer">
+        <option value="off">Desligado</option>
+        <option value="a">A: Monospaced, 150%, fundo preto</option>
+        <option value="b">B: amarelo, sem fundo, contorno</option>
+        <option value="c">C: 50%, janela branca</option>
+      </select>
+    </label>
+    <label><input id="controls" type="checkbox" /> controles visíveis</label>
+    <span class="num" id="conv" title="Último tempo de conversão ASS para YTT"></span>
+    <span id="file-tools">
+      <label>Vídeo <input id="file-video" type="file" accept="video/*" /></label>
+      <label>YTT <input id="file-ytt" type="file" accept=".ytt,.xml,text/xml" /></label>
+    </span>
+  </header>
+  <div id="novideo"></div>
+  <div id="stage">
+    <div id="device">
+      <div id="screen">
+        <div id="frame">
+          <video id="video" playsinline preload="auto"></video>
+          <div id="player" class="tensho-player"></div>
+          <div id="badge" title="Vem de documentação, não de captura do YouTube">aproximado</div>
+        </div>
+        <div id="page"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+  <div id="timebar">
+    <div id="track" title="Clique ou arraste para ir a um ponto. Os traços são as legendas do YTT.">
+      <canvas id="marks"></canvas>
+      <div id="played"></div>
+      <div id="loopband"></div>
+      <div id="cursor"></div>
+    </div>
+    <div id="ctrls">
+      <button id="prevSub" title="Legenda anterior (Ctrl+Seta esquerda)">|&#9664; Leg</button>
+      <button id="back5" title="Voltar 5 s (Shift+Seta esquerda, J)">&minus;5 s</button>
+      <button id="backF" title="Voltar 1 frame (Seta esquerda, vírgula)">&minus;1 f</button>
+      <button id="play" title="Play/pause (Espaço, K pausa)">Play</button>
+      <button id="fwdF" title="Avançar 1 frame (Seta direita, ponto)">+1 f</button>
+      <button id="fwd5" title="Avançar 5 s (Shift+Seta direita, L)">+5 s</button>
+      <button id="nextSub" title="Próxima legenda (Ctrl+Seta direita)">Leg &#9654;|</button>
+      <label title="Velocidade de reprodução">Vel.
+        <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>
+      </label>
+      <button id="loop" title="Repetir a legenda sob o cursor (R)">Repetir legenda</button>
+      <input id="time" type="text" value="0:00.00" spellcheck="false" title="Tempo atual. Digite 1:39.20 (ou segundos, ou um número de frame inteiro) e Enter." />
+      <span class="num" id="frameNo" title="Número do frame"></span>
+      <span class="num">/ <span id="dur">0:00.00</span></span>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

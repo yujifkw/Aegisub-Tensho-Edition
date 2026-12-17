@@ -1,0 +1,17 @@
+bin/
+obj/
+node_modules/
+dist-build/
+*.user
+.vs/
+reference-kit/out/
+CLAUDE.md
+dist-app/
+
+# so local (desenvolvimento): plano, especificacoes das etapas, experimentos e capturas de referencia do YouTube
+PLAN.md
+docs/etapa-*.md
+docs/img/etapa-*/
+spikes/
+reference-kit/captures/
+tools/lua-mock/

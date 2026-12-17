@@ -1,0 +1,8 @@
+build/
+# gerados por make_logo.py (a fonte e make_logo.py + eye_path.txt)
+splash.svg
+banner.svg
+banner.png
+# rascunhos
+base-hexagono.*
+logo-aegisub*.png

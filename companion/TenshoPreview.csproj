@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TenshoEdition.Companion</RootNamespace>
+    <AssemblyName>TenshoPreview</AssemblyName>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- os testes ficam em tests/ com projeto próprio -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <ProjectReference Include="..\third_party\YTSubConverter\YTSubConverter.Shared\YTSubConverter.Shared.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- página do preview (npm run build:app em renderer/) vai para <saída>\app -->
+  <ItemGroup Condition="Exists('..\renderer\dist-app\index.html')">
+    <Content Include="..\renderer\dist-app\**" Link="app\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

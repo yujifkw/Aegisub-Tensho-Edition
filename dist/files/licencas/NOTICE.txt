@@ -1,0 +1,33 @@
+Aegisub Tensho Edition - third-party notices
+
+Aegisub Tensho Edition is based on Aegisub (BSD 3-Clause, see Aegisub-LICENCE.txt),
+from the arch1t3cht "Migration Release 06" branch.
+
+The aegisub.exe binary statically links the following libraries:
+
+  wxWidgets          wxWindows Library Licence 3.1      wxWindows-LICENCE.txt, LGPL-2.0-wxWidgets.txt
+  FFmpeg             LGPL 2.1 or later (no GPL parts)   LGPL-2.1.txt
+  FriBidi            LGPL 2.1                           LGPL-2.1.txt
+  GNU libiconv       LGPL                               LGPL-2.1.txt
+  Hunspell           MPL 1.1 / LGPL 2.1                 MPL-1.1.txt, LGPL-2.1.txt
+  uchardet           MPL 1.1 / LGPL                     MPL-1.1.txt, LGPL-2.1.txt
+  Boost              Boost Software License 1.0
+  ICU                Unicode License
+  LuaJIT, luabins    MIT
+  libass             ISC
+  FreeType           FreeType License
+  HarfBuzz           MIT ("Old MIT")
+  dav1d              BSD 2-Clause
+  FFMS2              MIT
+  CSRI               BSD 3-Clause
+  Tabler Icons       MIT                                TablerIcons-LICENSE-MIT.txt
+
+Bundled separately:
+
+  csri\VSFilter.dll  xy-VSFilter, GPL 2                 VSFilter-GPL-2.0.txt
+  YTSubConverter     MIT                                YTSubConverter-LICENSE-MIT.txt
+  Fonts used by the YouTube preview: Roboto, Carrois Gothic SC, Montserrat (SIL OFL 1.1)
+
+Source code for the LGPL, MPL and GPL components is available from their upstream
+projects, at the versions pinned in the Aegisub source tree (subprojects/*.wrap).
+On request, the author will provide the exact sources used for a given release.

@@ -1,0 +1,29 @@
+{
+  "name": "tensho-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderer de legendas YTT (srv3) que imita o player do YouTube",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite --open /dev/index.html",
+    "build": "tsc --noEmit && vite build",
+    "fidelity": "tsx test/fidelity/run.ts",
+    "fidelity:dom": "tsx test/fidelity/run.ts --dom",
+    "fidelity:pixels": "tsx test/fidelity/run.ts --pixels",
+    "build:app": "tsc --noEmit && vite build --config vite.app.config.ts"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "jsdom": "^31.3.0",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.66.0",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

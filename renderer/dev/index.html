@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Tensho Renderer - preview</title>
+  <style>
+    body { margin: 0; background: #181818; color: #ddd; font: 14px system-ui, sans-serif; }
+    header { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 10px 14px; background: #222; position: sticky; top: 0; z-index: 100; }
+    label { display: inline-flex; gap: 6px; align-items: center; }
+    input[type=text] { width: 320px; }
+    #stage { padding: 12px 0 40px; display: flex; justify-content: center; overflow: auto; }
+    #frame { position: relative; background: #000; overflow: hidden; flex: none; }
+    #frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    #player { position: absolute; inset: 0; pointer-events: none; }
+    #info { opacity: .7; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header>
+    <label>Vídeo (.mp4) <input id="file-video" type="file" accept="video/*" /></label>
+    <label>Legenda (.ytt) <input id="file-ytt" type="file" accept=".ytt,.xml,text/xml" /></label>
+    <label>Visão
+      <select id="view">
+        <option value="desktop">Desktop (1337x752)</option>
+        <option value="theater">Cinema (1905x911)</option>
+        <option value="fullscreen">Tela cheia (1920x1080)</option>
+        <option value="mweb-portrait">Celular retrato (412x232)</option>
+        <option value="mweb-landscape">Celular paisagem (915x412)</option>
+        <option value="app-android">App Android (aprox.)</option>
+        <option value="app-ios">App iOS (aprox.)</option>
+      </select>
+    </label>
+    <label><input id="controls" type="checkbox" /> controles visíveis</label>
+    <label>Opções do espectador (JSON) <input id="settings" type="text" placeholder='{"fontFamily":3,"fontSizeIncrement":1}' /></label>
+    <span id="info">escolha um vídeo e um .ytt</span>
+  </header>
+  <div id="stage">
+    <div id="frame">
+      <video id="video" controls playsinline></video>
+      <div id="player" class="tensho-player"></div>
+    </div>
+  </div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Legendas são comparadas byte a byte com a saída do YTSubConverter: sem conversão de fim de linha.
+*.ytt  -text
+*.srv3 -text
+*.ass  -text
+*.png  binary
+*.mp4  binary

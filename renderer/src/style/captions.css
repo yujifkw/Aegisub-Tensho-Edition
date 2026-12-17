@@ -1,0 +1,47 @@
+/* CSS próprio das legendas (estado do player com os controles escondidos). */
+.tensho-player {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+}
+.ytp-caption-window-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.caption-window {
+  position: absolute;
+  line-height: normal;
+  z-index: 41;
+  user-select: none;
+}
+.caption-visual-line .ytp-caption-segment:first-child { padding-left: 0.25em; }
+.caption-visual-line .ytp-caption-segment:last-child { padding-right: 0.25em; }
+
+/* Controles do player visíveis: margens extras (opção controlsVisible). */
+.tensho-controls-visible .caption-window.ytp-caption-window-top { margin-top: 48px; }
+.tensho-controls-visible .caption-window.ytp-caption-window-bottom { margin-bottom: 86px; }
+
+/* Texto vertical: o padding de ponta vai para cima/baixo. */
+.ytp-vertical-caption .caption-visual-line .ytp-caption-segment:first-child { padding-top: 0.25em; padding-left: 0; }
+.ytp-vertical-caption .caption-visual-line .ytp-caption-segment:last-child { padding-bottom: 0.25em; padding-right: 0; }
+
+/* Layout do navegador do celular (m.youtube.com, `ytp-mweb-player` + `ytp-modern-caption`): container 48 px mais
+   estreito, janela com borda de 8 px (cor da "janela" do espectador, transparente por padrão), raio 4 px,
+   peso médio e 16 px de margem embaixo. Valores lidos de reference-kit/captures/yt-caption-css-mweb-*.txt. */
+.ytp-caption-window-container.tensho-mweb { width: calc(100% - 48px); }
+.tensho-mweb .caption-window { border: 8px solid transparent; border-radius: 4px; font-weight: 500; }
+.tensho-mweb .caption-window.ytp-caption-window-bottom { margin-bottom: 16px; }
+
+/* App do YouTube no Android (print do app real, 2.14): texto padrão em sans geométrica (Montserrat no lugar da
+   YouTube Sans), peso normal, dentro de uma caixa escura semitransparente (a cor vem do JS) de cantos arredondados,
+   com ~0,75 em de respiro nas laterais e a altura da linha em 1,12 (caixa de 35 px para 22 px de texto no print). */
+.tensho-android .caption-window { font-weight: 400; line-height: 1.12; }
+.tensho-android .caption-window.ytp-caption-window-bottom { margin-bottom: 24px; }
+/* a caixa (fundo, respiro de 0,75 em e cantos de 0,18 em) é da linha visual e vem inline do render.ts (2.15) */
+.tensho-android .caption-visual-line .ytp-caption-segment,
+.tensho-android .caption-visual-line .ytp-caption-segment:first-child,
+.tensho-android .caption-visual-line .ytp-caption-segment:last-child { padding: 0; border-radius: 0; }

@@ -1,0 +1,25 @@
+/* Fontes empacotadas (licenças OFL ao lado). */
+@font-face {
+  font-family: "Roboto";
+  src: url("./Roboto-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("./Roboto-Italic-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Carrois Gothic SC";
+  src: url("./CarroisGothicSC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("./Montserrat-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}

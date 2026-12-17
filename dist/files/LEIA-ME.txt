@@ -1,0 +1,51 @@
+Aegisub Tensho Edition
+======================
+
+Este programa e uma instalacao PORTATIL e independente do Aegisub (base: arch1t3cht
+"Migration Release 06") com as ferramentas do TenshoScripts e o Preview YT ja integrados.
+Ele convive com qualquer outro Aegisub instalado: usa a propria configuracao, atalhos e
+scripts dentro desta pasta e nao mexe em %APPDATA%\Aegisub.
+
+O que vem junto
+- TenshoScripts: Automacao > TenshoScripts (menu mestre, atalho Ctrl+Alt+T) e um submenu
+  "TenshoScripts" com uma macro por ferramenta. Os modulos ficam em automation\tensho\ e
+  sao atualizados pelo proprio instalador do Edition (a atualizacao automatica pelo GitHub
+  fica desligada neste modo). As ferramentas exclusivas continuam pedindo a chave de licenca.
+- Preview YT: Automacao > Tensho > Preview YT (Abrir, Atualizar, Ir para o frame atual).
+  O programa de preview fica em tensho\companion\ e e encontrado sozinho.
+  A pasta de troca com o Aegisub e %APPDATA%\TenshoEdition\preview.
+  O preview usa o WebView2 Runtime (ja incluido no Windows 11 e nas versoes recentes do
+  Windows 10).
+
+Atalhos (arquivo hotkey.json desta pasta; editaveis em Opcoes > Atalhos)
+  Ctrl+Alt+T   menu mestre do TenshoScripts
+  F5           Preview YT: Atualizar
+  Shift+F5     Preview YT: Ir para o frame atual
+  Ctrl+F5      Preview YT: Abrir
+  Ctrl+Space   Paleta de comandos (so no Aegisub do fork, -AegisubSource local): busca por
+               qualquer comando; Enter executa, Ctrl+D marca favorito, Esc fecha
+  Alt+1 a 9    Fadeworks, Glitch, Karaoke FX, Rainbow Wave, Shake, Transform,
+               Text and Font FX, Split Lines, Fix Lines
+  Observacao: Alt+1 a Alt+4 continuam sendo as cores (primaria, secundaria, contorno,
+  sombra) quando o foco esta na caixa de edicao do texto; nas demais areas abrem as
+  ferramentas.
+
+Atualizando e desinstalando
+- Atualizacoes: o preview (TenshoPreview) verifica sozinho se ha versao nova ao abrir, no maximo
+  uma vez a cada 24 h, e mostra um aviso no topo da janela: "Ver novidades / Atualizar / Depois".
+  Para verificar na hora: Automacao > Tensho > Verificar atualizacoes (no Aegisub). Nada e
+  instalado sem o seu clique em "Atualizar".
+    * Atualizacao so de scripts: baixa um zip pequeno, confere o SHA-256 e copia por cima de
+      automation\ (os arquivos substituidos ficam em tensho\backup\<versao antiga>\). Depois,
+      recarregue os scripts no Aegisub (Automacao > Recarregar) ou reinicie-o.
+    * Atualizacao completa: baixa o instalador, confere o SHA-256 e roda por cima desta pasta.
+      Feche o Aegisub Tensho Edition antes (o Aegisub instalado em outro lugar nao e afetado).
+  Para desligar a checagem automatica, ponha "autoCheckUpdates": false em
+  %APPDATA%\TenshoEdition\settings.json.
+- Instalar uma versao nova por cima preserva config.json e hotkey.json (suas
+  personalizacoes). Para voltar ao padrao, apague esses dois arquivos e reinstale.
+- O desinstalador pergunta se deve apagar tambem seus dados (configuracao, atalhos,
+  catalogo, logs, backups).
+
+Licencas: veja a pasta licencas\ (Aegisub, YTSubConverter - MIT, fontes Roboto e
+Carrois Gothic SC - SIL OFL 1.1).
