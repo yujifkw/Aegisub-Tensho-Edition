@@ -1,5 +1,5 @@
 # Gera os artefatos de uma versao em dist-build\out\ e, so com -Publish, cria o release (rascunho) no GitHub.
-# Uso: powershell -ExecutionPolicy Bypass -File dist\release.ps1 -Version 0.1.1 [-ScriptsOnly] [-Notes "..."] [-NotesEn "..."] [-Publish]
+# Uso: powershell -ExecutionPolicy Bypass -File dist\release.ps1 -Version 0.1.1 [-ScriptsOnly] [-Notes "..." | -NotesFile notas.md] [-NotesEn "..." | -NotesEnFile notes.md] [-Publish]
 #   -ScriptsOnly : so os .lua mudaram. Gera tensho-scripts-<v>.zip + latest.json e reaproveita o "setup" do latest.json anterior
 #                  (dist-build\out\latest.json); nao gera instalador novo. Releases completos sempre usam o fork local.
 #   -BaseUrl     : prefixo das URLs no latest.json (padrao: o release v<versao> no GitHub). Serve para testar com HTTP local.
@@ -10,6 +10,8 @@ param(
   [switch]$ScriptsOnly,
   [string]$Notes = "",
   [string]$NotesEn = "",
+  [string]$NotesFile = "",
+  [string]$NotesEnFile = "",
   [switch]$Publish,
   [switch]$AllowDirty,
   [string]$BaseUrl = "",
@@ -41,6 +43,9 @@ function Compare-Ver([string]$a, [string]$b) {
 }
 
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Versao invalida: $Version (use 1.2.3 ou 1.2.3-teste)" }
+# notas em arquivo: sempre lidas como UTF-8 (o Get-Content do PowerShell 5.1 sem -Encoding le como ANSI e estraga acentos)
+if ($NotesFile) { $Notes = [IO.File]::ReadAllText((Resolve-Path $NotesFile), [Text.Encoding]::UTF8) }
+if ($NotesEnFile) { $NotesEn = [IO.File]::ReadAllText((Resolve-Path $NotesEnFile), [Text.Encoding]::UTF8) }
 if ($Publish -and $AllowDirty) { throw "-Publish nao combina com -AllowDirty" }
 if ($Publish -and $BaseUrl) { throw "-Publish nao combina com -BaseUrl" }
 
