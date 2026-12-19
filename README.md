@@ -2,7 +2,7 @@
 
 <p align="center"><a href="#português">Português</a></p>
 
-Aegisub Tensho Edition is a build of [Aegisub](https://github.com/TypesettingTools/Aegisub) for people who subtitle edits, AMVs and nerdcore videos and publish them on YouTube. It is based on arch1t3cht's Migration Release 06 and adds the things I kept reaching for outside of Aegisub: a YouTube preview, YTT export, and the [TenshoScripts](https://github.com/yujifkw/Aegisub-TenshoScripts) tools built in.
+Aegisub Tensho Edition is an unofficial build of [Aegisub](https://github.com/TypesettingTools/Aegisub) for people who subtitle edits, AMVs and nerdcore videos and publish them on YouTube. It is based on arch1t3cht's Migration Release 06 and adds the things I kept reaching for outside of Aegisub: a YouTube preview, YTT export, and the [TenshoScripts](https://github.com/yujifkw/Aegisub-TenshoScripts) tools built in. Not affiliated with or endorsed by the Aegisub Project or arch1t3cht.
 
 It installs on its own and keeps its settings in its own folder, so it can sit next to a regular Aegisub without touching it.
 
@@ -63,13 +63,15 @@ Run `build-aegisub.ps1` from Git Bash (it uses `env` from Git for the portable s
 
 Aegisub is BSD 3-Clause, and so are the changes in the `aegisub/` fork. YTSubConverter is MIT. The installer ships every third-party license in the `licencas` folder, with a summary in `NOTICE.txt`. The free TenshoScripts tools are MIT; the exclusive tools are not part of this repository.
 
+The Tensho Edition logo, splash screen, application icon and `.ass`/`.ssa` file icons are original artwork made for this fork and are not part of upstream Aegisub. This is an unofficial fork, not affiliated with or endorsed by the Aegisub Project or arch1t3cht.
+
 Made by [Tensho](https://x.com/otenshy).
 
 ---
 
 ## Português
 
-O Aegisub Tensho Edition é uma versão do [Aegisub](https://github.com/TypesettingTools/Aegisub) para quem legenda edits, AMVs e nerdcore e publica no YouTube. A base é a Migration Release 06 do arch1t3cht, com o que eu sempre precisava fora do Aegisub: prévia do YouTube, exportação para YTT e as ferramentas do [TenshoScripts](https://github.com/yujifkw/Aegisub-TenshoScripts) já integradas.
+O Aegisub Tensho Edition é uma versão não oficial do [Aegisub](https://github.com/TypesettingTools/Aegisub) para quem legenda edits, AMVs e nerdcore e publica no YouTube. A base é a Migration Release 06 do arch1t3cht, com o que eu sempre precisava fora do Aegisub: prévia do YouTube, exportação para YTT e as ferramentas do [TenshoScripts](https://github.com/yujifkw/Aegisub-TenshoScripts) já integradas. Não é afiliado nem endossado pelo Projeto Aegisub ou pelo arch1t3cht.
 
 Ele tem instalação e configuração próprias, então convive com um Aegisub comum sem mexer nele.
 
@@ -97,5 +99,7 @@ O programa procura versões novas na página de Releases e só instala depois qu
 ### Licença
 
 O Aegisub e as mudanças do fork são BSD de 3 cláusulas; o YTSubConverter é MIT. O instalador traz todas as licenças de terceiros na pasta `licencas`, com um resumo em `NOTICE.txt`. As ferramentas gratuitas do TenshoScripts são MIT; as exclusivas não fazem parte deste repositório.
+
+O logo, a tela de abertura, o ícone do aplicativo e os ícones de arquivo `.ass`/`.ssa` do Tensho Edition são artes originais feitas para este fork e não fazem parte do Aegisub original. Esta é uma versão não oficial, sem afiliação ou endosso do Projeto Aegisub ou do arch1t3cht.
 
 Feito por [Tensho](https://x.com/otenshy).

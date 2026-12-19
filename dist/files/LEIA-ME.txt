@@ -6,6 +6,10 @@ Este programa e uma instalacao PORTATIL e independente do Aegisub (base: arch1t3
 Ele convive com qualquer outro Aegisub instalado: usa a propria configuracao, atalhos e
 scripts dentro desta pasta e nao mexe em %APPDATA%\Aegisub.
 
+Esta e uma versao nao oficial, sem afiliacao ou endosso do Projeto Aegisub ou do arch1t3cht.
+O logo, a tela de abertura, o icone do aplicativo e os icones de arquivo .ass/.ssa sao artes
+originais feitas para o Tensho Edition e nao fazem parte do Aegisub original.
+
 O que vem junto
 - TenshoScripts: Automacao > TenshoScripts (menu mestre, atalho Ctrl+Alt+T) e um submenu
   "TenshoScripts" com uma macro por ferramenta. Os modulos ficam em automation\tensho\ e
@@ -47,5 +51,5 @@ Atualizando e desinstalando
 - O desinstalador pergunta se deve apagar tambem seus dados (configuracao, atalhos,
   catalogo, logs, backups).
 
-Licencas: veja a pasta licencas\ (Aegisub, YTSubConverter - MIT, fontes Roboto e
-Carrois Gothic SC - SIL OFL 1.1).
+Licencas: veja a pasta licencas\ (Aegisub - BSD 3-Clause com aviso de fork nao oficial,
+YTSubConverter - MIT, fontes Roboto e Carrois Gothic SC - SIL OFL 1.1).

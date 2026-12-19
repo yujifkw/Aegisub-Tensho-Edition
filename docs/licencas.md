@@ -64,9 +64,16 @@ Arquivos separados que o `win-portable` põe ao lado do exe:
    - `-Dcsri=disabled` — se o VSFilter sair, o CSRI deixa de ser necessário. Perde: a seleção do renderizador CSRI no vídeo.
    - Para o aviso LGPL ficar mais simples, trocar FFmpeg/FriBidi/iconv de estático para DLL (`default_library=shared` nesses subprojetos) deixa a religação trivial, ao custo de mais arquivos na pasta e do build menos padronizado que o do CI.
 
+## Arte, ícones e marca
+
+- O logo, a tela de abertura, o ícone do aplicativo e os ícones de arquivo do Tensho Edition são artes originais geradas por `logo/make_logo.py` (`logo/logo-tensho.svg`); o banner do README (`docs/img/banner.png`) é o mesmo `logo/banner.png`.
+- No fork, o commit `172c9c158` substituiu `src/bitmaps/misc/splash.png`, `src/bitmaps/misc/wxicon.png` e `src/bitmaps/windows/icon.ico` pelos ícones/imagens do Tensho; o instalador usa `dist/files/icons/aegisub-tensho.ico` e `ass.ico`, também originais.
+- Os demais ícones de interface herdados do Aegisub continuam sob a licença BSD do projeto; os ícones da barra lateral e o conjunto Tabler têm licença própria (MIT, ver `TablerIcons-LICENSE-MIT.txt`).
+- O Aegisub Tensho Edition é um fork não oficial, sem afiliação nem endosso do Projeto Aegisub ou do arch1t3cht. O aviso aparece no README, no About do aplicativo, no `NOTICE.txt` e no `LEIA-ME.txt`.
+
 ## Pendências desta auditoria
 
-- Copiar para `licencas\` do instalador os textos LGPL 2.1 (FFmpeg/FriBidi/iconv), MPL 1.1 e a licença do wxWindows, e um `NOTICE` com a lista acima (hoje só entram `Aegisub-LICENCE.txt`, YTSubConverter e as fontes OFL).
+- Copiar para `licencas\` do instalador os textos LGPL 2.1 (FFmpeg/FriBidi/iconv), MPL 1.1 e a licença do wxWindows, e um `NOTICE` com a lista acima. **Feito:** `dist/files/licencas\` é copiado por `dist/build.ps1`.
 - Decidir se o `VSFilter.dll` continua no pacote.
 - Confirmar a licença do DependencyControl e do dicionário `en_US` direto nos repositórios de origem.
 - Revisão jurídica antes de qualquer distribuição paga.

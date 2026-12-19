@@ -3,6 +3,12 @@ Aegisub Tensho Edition - third-party notices
 Aegisub Tensho Edition is based on Aegisub (BSD 3-Clause, see Aegisub-LICENCE.txt),
 from the arch1t3cht "Migration Release 06" branch.
 
+Aegisub Tensho Edition is an unofficial fork and is not affiliated with or
+endorsed by the Aegisub Project or arch1t3cht.
+
+The Tensho Edition logo, splash screen, application icon and .ass/.ssa file icons
+are original artwork created for this fork and are not part of upstream Aegisub.
+
 The aegisub.exe binary statically links the following libraries:
 
   wxWidgets          wxWindows Library Licence 3.1      wxWindows-LICENCE.txt, LGPL-2.0-wxWidgets.txt
