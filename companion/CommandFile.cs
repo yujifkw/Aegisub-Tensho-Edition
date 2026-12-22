@@ -88,7 +88,11 @@ public sealed class ExchangeWatcher : IDisposable
         _fsw.Renamed += (_, e) => { if (IsCommand(e.Name)) Notify(); };
         _fsw.EnableRaisingEvents = true;
         // o watcher pode perder eventos sob carga; a varredura barata garante o processamento
-        _poll = new System.Threading.Timer(_ => { if (File.Exists(_commandPath)) Notify(); }, null, 1000, 700);
+        _poll = new System.Threading.Timer(_ =>
+        {
+            try { if (File.Exists(_commandPath)) Notify(); }
+            catch (Exception e) { CompanionLog.Exception("varredura da pasta de troca", e); }
+        }, null, 1000, 700);
     }
 
     private static bool IsCommand(string? name) => string.Equals(name, "command.json", StringComparison.OrdinalIgnoreCase);
@@ -99,9 +103,16 @@ public sealed class ExchangeWatcher : IDisposable
         if (Interlocked.Exchange(ref _pending, 1) == 1) return;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(30);
-            Interlocked.Exchange(ref _pending, 0);
-            Changed?.Invoke();
+            try
+            {
+                await Task.Delay(30);
+                Interlocked.Exchange(ref _pending, 0);
+                Changed?.Invoke();
+            }
+            catch (Exception e)
+            {
+                CompanionLog.Exception("aviso de comando", e);
+            }
         });
     }
 

@@ -28,19 +28,49 @@ public static class ServeMode
         var utf8 = new UTF8Encoding(false);
         using var reader = new StreamReader(input, utf8);
         var writeLock = new object();
+        bool outputClosed = false;
         void Send(JsonObject o)
         {
-            string line = o.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            if (outputClosed) return;
             lock (writeLock)
             {
-                byte[] bytes = utf8.GetBytes(line + "\n");
-                output.Write(bytes, 0, bytes.Length);
-                output.Flush();
+                if (outputClosed) return;
+                try
+                {
+                    string line = o.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                    byte[] bytes = utf8.GetBytes(line + "\n");
+                    output.Write(bytes, 0, bytes.Length);
+                    output.Flush();
+                }
+                catch (Exception e) when (e is IOException or ObjectDisposedException or NotSupportedException)
+                {
+                    // Aegisub fechou o pipe (saiu/reiniciou o preview): não pode virar exceção em threadpool.
+                    outputClosed = true;
+                    CompanionLog.Write("stdout fechado: " + e.Message);
+                }
+                catch (Exception e)
+                {
+                    CompanionLog.Exception("falha ao responder", e);
+                }
             }
         }
 
         using var cts = new CancellationTokenSource();
         var pending = new List<Task>();
+        void Track(Func<Task> work)
+        {
+            Task t = Task.Run(async () =>
+            {
+                try { await work().ConfigureAwait(false); }
+                catch (Exception e) { CompanionLog.Exception("tarefa do serviço", e); }
+            });
+            lock (pending) pending.Add(t);
+            _ = t.ContinueWith(done =>
+            {
+                lock (pending) pending.Remove(done);
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
+        using var convertGate = new SemaphoreSlim(1, 1);
         string? text;
         while ((text = reader.ReadLine()) != null)
         {
@@ -64,14 +94,19 @@ public static class ServeMode
                 case "convert":
                 {
                     string ass = req["ass"]?.GetValue<string>() ?? "";
-                    // cada conversão numa tarefa própria: um ASS grande não segura o ping nem o proxy
-                    pending.Add(Task.Run(() =>
+                    // uma conversão por vez (o YTSubConverter não é feito para rodar em paralelo; evita disputa de CPU/RAM)
+                    Track(async () =>
                     {
-                        var r = YttConverter.TryConvert(ass, styleOptions());
-                        Send(Reply(r.Ytt != null
-                            ? new JsonObject { ["ytt"] = r.Ytt, ["ms"] = r.Ms, ["warnings"] = JsonSerializer.SerializeToNode(r.Warnings) }
-                            : new JsonObject { ["error"] = r.Error ?? "Falha na conversão." }));
-                    }));
+                        await convertGate.WaitAsync().ConfigureAwait(false);
+                        try
+                        {
+                            var r = YttConverter.TryConvert(ass, styleOptions());
+                            Send(Reply(r.Ytt != null
+                                ? new JsonObject { ["ytt"] = r.Ytt, ["ms"] = r.Ms, ["warnings"] = JsonSerializer.SerializeToNode(r.Warnings) }
+                                : new JsonObject { ["error"] = r.Error ?? "Falha na conversão." }));
+                        }
+                        finally { convertGate.Release(); }
+                    });
                     break;
                 }
                 case "proxy":
@@ -81,12 +116,16 @@ public static class ServeMode
                     string idKey = id?.ToJsonString() ?? "";
                     var mine = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
                     if (idKey.Length > 0) proxyCts[idKey] = mine;
-                    pending.Add(Task.Run(async () =>
+                    Track(async () =>
                     {
                         try
                         {
                             if (!File.Exists(video)) throw new FileNotFoundException("vídeo não encontrado: " + video);
-                            var progress = new Progress<double>(p => Send(Reply(new JsonObject { ["progress"] = Math.Round(p, 3) })));
+                            var progress = new Progress<double>(p =>
+                            {
+                                try { Send(Reply(new JsonObject { ["progress"] = Math.Round(p, 3) })); }
+                                catch (Exception e) { CompanionLog.Exception("progresso do proxy", e); }
+                            });
                             string path = height > 0
                                 ? await copy(video, height, progress, mine.Token)
                                 : await proxy(video, progress, mine.Token);
@@ -97,9 +136,13 @@ public static class ServeMode
                             // cancelamento pedido (op cancel): avisa; o fim do serviço (stdin fechado) é silencioso
                             if (!cts.IsCancellationRequested) Send(Reply(new JsonObject { ["cancelled"] = true }));
                         }
-                        catch (Exception e) { Send(Reply(new JsonObject { ["error"] = e.Message })); }
+                        catch (Exception e)
+                        {
+                            CompanionLog.Exception("proxy", e);
+                            Send(Reply(new JsonObject { ["error"] = e.Message }));
+                        }
                         finally { if (idKey.Length > 0) proxyCts.TryRemove(idKey, out _); mine.Dispose(); }
-                    }));
+                    });
                     break;
                 }
                 case "cancel":
@@ -113,7 +156,7 @@ public static class ServeMode
                 case "probe":
                 {
                     string video = req["video"]?.GetValue<string>() ?? "";
-                    pending.Add(Task.Run(async () =>
+                    Track(async () =>
                     {
                         try
                         {
@@ -121,8 +164,12 @@ public static class ServeMode
                             var info = await probe(video);
                             Send(Reply(new JsonObject { ["codec"] = info.Codec, ["width"] = info.Width, ["height"] = info.Height }));
                         }
-                        catch (Exception e) { Send(Reply(new JsonObject { ["error"] = e.Message })); }
-                    }));
+                        catch (Exception e)
+                        {
+                            CompanionLog.Exception("probe", e);
+                            Send(Reply(new JsonObject { ["error"] = e.Message }));
+                        }
+                    });
                     break;
                 }
                 default:
@@ -132,7 +179,9 @@ public static class ServeMode
         }
         // stdin fechou: cancela o que for longo (ffmpeg) e espera as respostas já em andamento
         cts.Cancel();
-        try { Task.WaitAll(pending.ToArray(), TimeSpan.FromSeconds(10)); } catch (AggregateException) { }
+        Task[] waiting;
+        lock (pending) waiting = pending.ToArray();
+        try { Task.WaitAll(waiting, TimeSpan.FromSeconds(10)); } catch (AggregateException) { }
         return 0;
     }
 

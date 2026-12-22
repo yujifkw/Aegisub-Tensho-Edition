@@ -30,7 +30,7 @@ Everything from upstream Aegisub and arch1t3cht's branch is still there: folders
 
 ## Installing
 
-Requirements: Windows 10 or 11, 64-bit. The YouTube preview uses the WebView2 Runtime, which ships with Windows 11 and current Windows 10.
+Requirements: Windows 10 (version 1809 / build 17763 or newer; 22H2 recommended) or Windows 11, 64-bit. The installer is built with .NET 10, whose supported Windows 10 Home/Pro build is 22H2 (LTSC 2019/2021 are also supported). The YouTube preview uses the WebView2 Runtime: Windows 11 already has it, but on Windows 10 it may need to be installed separately from https://developer.microsoft.com/microsoft-edge/webview2/ (the installer checks and warns).
 
 1. Download `AegisubTenshoEdition-<version>-setup.exe` from [Releases](../../releases).
 2. Run it. No administrator rights needed; it installs for the current user.
@@ -88,7 +88,7 @@ Ele tem instalação e configuração próprias, então convive com um Aegisub c
 
 ### Instalação
 
-Windows 10 ou 11, 64 bits. A prévia usa o WebView2 Runtime, que já vem no Windows 11 e no Windows 10 atualizado.
+Windows 10 (versão 1809 / build 17763 ou mais nova; 22H2 recomendada) ou Windows 11, 64 bits. O instalador é feito com .NET 10, cuja build suportada no Windows 10 Home/Pro é a 22H2 (LTSC 2019/2021 também são suportadas). A prévia usa o WebView2 Runtime: o Windows 11 já vem com ele, mas no Windows 10 pode ser preciso instalá-lo à parte em https://developer.microsoft.com/microsoft-edge/webview2/ (o instalador verifica e avisa).
 
 1. Baixe o `AegisubTenshoEdition-<versão>-setup.exe` em [Releases](../../releases).
 2. Execute. Não precisa de administrador; instala para o usuário atual.

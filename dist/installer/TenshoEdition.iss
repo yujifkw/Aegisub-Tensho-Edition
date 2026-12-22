@@ -41,6 +41,8 @@ Compression=lzma2/ultra
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+; Windows 10 1809 (build 17763) e o WebView2 Evergreen mais antigo suportado; o .NET 10 pede 22H2 no Home/Pro
+MinVersion=10.0.17763
 UninstallDisplayIcon={app}\aegisub.exe
 UninstallDisplayName=Aegisub Tensho Edition
 WizardStyle=modern
@@ -115,7 +117,9 @@ var
   pv: String;
 begin
   Result := False;
-  if RegQueryStringValue(HKLM32, 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv', pv) or
+  if RegQueryStringValue(HKLM64, 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv', pv) or
+     RegQueryStringValue(HKLM64, 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv', pv) or
+     RegQueryStringValue(HKLM32, 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv', pv) or
      RegQueryStringValue(HKCU, 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'pv', pv) then
     Result := (pv <> '') and (pv <> '0.0.0.0');
 end;

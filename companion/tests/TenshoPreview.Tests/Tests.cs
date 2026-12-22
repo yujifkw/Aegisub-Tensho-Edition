@@ -288,6 +288,18 @@ public class ServeModeTests
     }
 
     [Fact]
+    public void Saida_fechada_nao_lanca_excecao()
+    {
+        var entrada = new MemoryStream(Encoding.UTF8.GetBytes(
+            Req(new { id = 1, op = "convert", ass = MiniAss }) + "\n" +
+            Req(new { id = 2, op = "ping" }) + "\n"));
+        var saida = new MemoryStream();
+        saida.Dispose();   // simula o pipe fechado quando o Aegisub fecha no meio da conversão
+        int code = Service.ServeMode.Run(entrada, saida, () => null);
+        Assert.Equal(0, code);
+    }
+
+    [Fact]
     public void Executavel_real_em_modo_serve_converte_pelo_stdin()
     {
         string? exe = Path.Combine(AppContext.BaseDirectory, "TenshoPreview.exe");

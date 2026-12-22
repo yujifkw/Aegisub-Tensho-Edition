@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using TenshoEdition.Companion.Update;
@@ -9,9 +10,45 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        CompanionLog.Write($"início: args=[{string.Join(" ", args)}] OS={RuntimeInformation.OSDescription} runtime={RuntimeInformation.FrameworkDescription}");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception ex) CompanionLog.Exception("unhandled", ex);
+            else CompanionLog.Write("unhandled: " + e.ExceptionObject);
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            CompanionLog.Exception("unobserved task", e.Exception);
+            e.SetObserved();
+        };
+        try
+        {
+            return RunCore(args);
+        }
+        catch (Exception e)
+        {
+            CompanionLog.Exception("fatal", e);
+            return 1;
+        }
+    }
+
+    private static int RunCore(string[] args)
+    {
         // modo serviço do painel nativo do Aegisub: sem janela, sem mutex, sem WebView2
         if (args.Contains("--serve"))
-            return TenshoEdition.Companion.Service.ServeMode.Run(Console.OpenStandardInput(), Console.OpenStandardOutput());
+        {
+            try
+            {
+                int code = TenshoEdition.Companion.Service.ServeMode.Run(Console.OpenStandardInput(), Console.OpenStandardOutput());
+                CompanionLog.Write("--serve encerrou com código " + code);
+                return code;
+            }
+            catch (Exception e)
+            {
+                CompanionLog.Exception("--serve falhou", e);
+                return 1;
+            }
+        }
 
         // Exportar YTT (2.14): opções do YTSubConverter + .ytt ao lado do .ass; sem mutex nem WebView2
         if (args.Contains("--export-ytt"))
@@ -43,6 +80,18 @@ internal static class Program
             return 0;
         }
 
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) =>
+        {
+            CompanionLog.Exception("exceção na interface", e.Exception);
+            try
+            {
+                MessageBox.Show("Ocorreu um erro inesperado no preview:\n" + e.Exception.Message +
+                    "\n\nDetalhes em:\n" + CompanionLog.FilePath,
+                    "Tensho Preview YT", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch { }
+        };
         ApplicationConfiguration.Initialize();
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset, showName);
         using var check = new EventWaitHandle(false, EventResetMode.AutoReset, checkName);

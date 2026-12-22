@@ -46,7 +46,7 @@ public sealed class MainForm : Form
         ApplySavedBounds();
 
         _converter = new DebouncedConverter(ass => YttConverter.TryConvert(ass, _settings.ResolveEffectiveStyleOptions()));
-        _converter.Completed += r => { try { BeginInvoke(() => OnConverted(r)); } catch (InvalidOperationException) { } };
+        _converter.Completed += r => { try { BeginInvoke(() => OnConverted(r)); } catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { } };
 
         Load += async (_, _) => await InitWebAsync();
         FormClosing += (_, _) => SaveBounds();
@@ -119,7 +119,7 @@ public sealed class MainForm : Form
             core.Navigate("https://app.tensho/index.html");
 
             _watcher = new ExchangeWatcher(AppPaths.Exchange);
-            _watcher.Changed += () => { try { BeginInvoke(ProcessCommand); } catch (InvalidOperationException) { } };
+            _watcher.Changed += () => { try { BeginInvoke(ProcessCommand); } catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { } };
         }
         catch (Exception e)
         {
@@ -215,8 +215,8 @@ public sealed class MainForm : Form
         }
         else if (action == "apply")
         {
-            _ = _updates.ApplyAsync(b => { try { BeginInvoke(() => PostBanner(b)); } catch (InvalidOperationException) { } },
-                () => { try { BeginInvoke(Close); } catch (InvalidOperationException) { } }, relaunch: true);
+            _ = _updates.ApplyAsync(b => { try { BeginInvoke(() => PostBanner(b)); } catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { } },
+                () => { try { BeginInvoke(Close); } catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { } }, relaunch: true);
         }
     }
 

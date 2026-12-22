@@ -18,8 +18,11 @@ O que vem junto
 - Preview YT: Automacao > Tensho > Preview YT (Abrir, Atualizar, Ir para o frame atual).
   O programa de preview fica em tensho\companion\ e e encontrado sozinho.
   A pasta de troca com o Aegisub e %APPDATA%\TenshoEdition\preview.
-  O preview usa o WebView2 Runtime (ja incluido no Windows 11 e nas versoes recentes do
-  Windows 10).
+  O preview usa o WebView2 Runtime (ja incluido no Windows 11; no Windows 10 ele pode
+  precisar ser instalado a parte em https://developer.microsoft.com/microsoft-edge/webview2/).
+  No Windows 10, use a versao 1809 (build 17763) ou mais nova; o .NET 10 do companion e
+  oficialmente suportado na 22H2 (Home/Pro) e nas LTSC 2019/2021.
+  Se o preview travar, veja o log em %LOCALAPPDATA%\TenshoEdition\companion.log.
 
 Atalhos (arquivo hotkey.json desta pasta; editaveis em Opcoes > Atalhos)
   Ctrl+Alt+T   menu mestre do TenshoScripts
