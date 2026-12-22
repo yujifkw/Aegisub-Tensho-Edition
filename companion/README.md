@@ -1,6 +1,6 @@
 # companion (TenshoPreview)
 
-Janela que mostra a legenda atual do Aegisub como ela fica no player do YouTube, sobre o próprio vídeo. App .NET 10 (WinForms + WebView2) que hospeda a página de `renderer/app/`.
+Janela que mostra a legenda atual do Aegisub como ela fica no player do YouTube, sobre o próprio vídeo. App .NET 8 (WinForms + WebView2) que hospeda a página de `renderer/app/`. O log de falhas fica em `%LOCALAPPDATA%\TenshoEdition\companion.log`.
 
 ## Como funciona
 
@@ -14,7 +14,7 @@ dotnet build companion -c Release                   # copia a página para <saí
 dotnet test companion/tests/TenshoPreview.Tests
 ```
 
-Executável: `companion/bin/Release/net10.0-windows/TenshoPreview.exe`.
+Executável: `companion/bin/Release/net8.0-windows/TenshoPreview.exe`.
 
 ## Instalar no Aegisub
 

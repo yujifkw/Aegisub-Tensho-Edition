@@ -20,8 +20,8 @@ O que vem junto
   A pasta de troca com o Aegisub e %APPDATA%\TenshoEdition\preview.
   O preview usa o WebView2 Runtime (ja incluido no Windows 11; no Windows 10 ele pode
   precisar ser instalado a parte em https://developer.microsoft.com/microsoft-edge/webview2/).
-  No Windows 10, use a versao 1809 (build 17763) ou mais nova; o .NET 10 do companion e
-  oficialmente suportado na 22H2 (Home/Pro) e nas LTSC 2019/2021.
+  No Windows 10, use a versao 1809 (build 17763) ou mais nova; o companion e self-contained
+  em .NET 8 LTS para melhor compatibilidade com Windows 10.
   Se o preview travar, veja o log em %LOCALAPPDATA%\TenshoEdition\companion.log.
 
 Atalhos (arquivo hotkey.json desta pasta; editaveis em Opcoes > Atalhos)

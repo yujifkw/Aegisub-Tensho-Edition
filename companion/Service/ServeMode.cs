@@ -94,13 +94,16 @@ public static class ServeMode
                 case "convert":
                 {
                     string ass = req["ass"]?.GetValue<string>() ?? "";
+                    string idLog = id?.ToJsonString() ?? "?";
                     // uma conversão por vez (o YTSubConverter não é feito para rodar em paralelo; evita disputa de CPU/RAM)
                     Track(async () =>
                     {
                         await convertGate.WaitAsync().ConfigureAwait(false);
                         try
                         {
+                            CompanionLog.Write($"convert início id={idLog} chars={ass.Length}");
                             var r = YttConverter.TryConvert(ass, styleOptions());
+                            CompanionLog.Write($"convert fim id={idLog} ok={r.Ytt != null} ms={r.Ms:0.0} ytt={(r.Ytt?.Length ?? 0)}");
                             Send(Reply(r.Ytt != null
                                 ? new JsonObject { ["ytt"] = r.Ytt, ["ms"] = r.Ms, ["warnings"] = JsonSerializer.SerializeToNode(r.Warnings) }
                                 : new JsonObject { ["error"] = r.Error ?? "Falha na conversão." }));

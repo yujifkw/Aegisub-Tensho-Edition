@@ -29,7 +29,7 @@ public static class UpdatePolicy
     public static string Sha256Hex(string file)
     {
         using var fs = File.OpenRead(file);
-        return Convert.ToHexStringLower(SHA256.HashData(fs));
+        return Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant();
     }
 
     public static bool VerifySha256(string file, string expectedHex) =>

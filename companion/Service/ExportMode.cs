@@ -54,9 +54,11 @@ public static class ExportMode
             }
 
             ApplicationConfiguration.Initialize();
-#pragma warning disable WFO5001 // modo escuro do WinForms (experimental no .NET 9/10)
+#if NET9_0_OR_GREATER
+#pragma warning disable WFO5001 // modo escuro do WinForms (experimental no .NET 9/10; não existe no .NET 8)
             if (string.Equals(Opt("--theme"), "dark", StringComparison.OrdinalIgnoreCase)) Application.SetColorMode(SystemColorMode.Dark);
 #pragma warning restore WFO5001
+#endif
             using var dlg = new ExportDialog(session, pt, Opt("--style"));
             if (Opt("--screenshot") is { } png)
             {
