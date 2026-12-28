@@ -17,9 +17,11 @@ param(
   [string]$BaseUrl = "",
   [string]$AppGuid = "",
   [string]$MinAuto = "",
-  [string]$BackendDir = "$PSScriptRoot\..\..\Tensho Scripts\Aegisub-TenshoScripts-Backend"
+  [string]$BackendDir = ""
 )
 $ErrorActionPreference = "Stop"
+# aqui e nao no param: com -File o PowerShell 5.1 deixa $PSScriptRoot vazio nos valores padrao de um script com Parameter()
+if (-not $BackendDir) { $BackendDir = "$PSScriptRoot\..\..\Tensho Scripts\Aegisub-TenshoScripts-Backend" }
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root "dist-build\out"
 $stage = Join-Path $root "dist-build\stage"
