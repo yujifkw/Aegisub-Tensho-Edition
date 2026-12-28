@@ -10,11 +10,13 @@ It installs on its own and keeps its settings in its own folder, so it can sit n
 
 - **YouTube preview.** A panel next to the video shows how the subtitles will look on YouTube (PC, Android and iOS) and follows playback, seeking and frame stepping.
 - **YTT export.** Converts the open file to `.ytt` with YTSubConverter, using the same per-style options (shadows, karaoke highlight, background image), and saves it next to the `.ass`. Toolbar button or <kbd>Ctrl+Shift+Y</kbd>.
+- **YouTube subtitles manager.** Connect your channel, see your videos and their subtitle tracks, and send, replace or download subtitles without leaving the app. For someone else's channel, send the artist a link and they approve access from their own account.
 - **TenshoScripts built in.** All tools are in a side panel, with favorites on <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>. Tool windows have a live preview of the effect. Exclusive tools still need a license key.
 - **Focus and Classic modes.** Focus hides the menus and options most people never use; Classic shows everything.
 - **Themes.** Dark and light themes that cover the grid, audio and video areas, plus the original look.
 - **Command palette.** <kbd>Ctrl+Space</kbd> searches every command, macro and tool.
 - **Video resizer** for working at 1080p on a 720p or 4K source.
+- **Playback speed** from 25% to 200%, keeping the pitch of the audio.
 - **Shortcuts for line editing**:
 
   | Action | Shortcut |
@@ -32,7 +34,7 @@ Everything from upstream Aegisub and arch1t3cht's branch is still there: folders
 
 Requirements: Windows 10 (version 1809 / build 17763 or newer) or Windows 11, 64-bit. The companion is self-contained on .NET 8 LTS, chosen for broad Windows 10 compatibility. The YouTube preview uses the WebView2 Runtime: Windows 11 already has it, but on Windows 10 it may need to be installed separately from https://developer.microsoft.com/microsoft-edge/webview2/ (the installer checks and warns).
 
-1. Download `AegisubTenshoEdition-<version>-setup.exe` from [Releases](../../releases).
+1. Download `AegisubTenshoEdition-<version>-setup.exe` from [Releases](../../releases). On Windows 10, take `AegisubTenshoEdition-<version>-win10-setup.exe`: same program, and it helps you get the WebView2 Runtime if it is missing.
 2. Run it. No administrator rights needed; it installs for the current user.
 3. `.ass` and `.ssa` files are set to open in Tensho Edition, with their own icon.
 
@@ -46,7 +48,7 @@ You need Visual Studio 2022 or newer with the C++ workload, Python with Meson an
 git clone --recurse-submodules https://github.com/yujifkw/Aegisub-Tensho-Edition.git
 cd Aegisub-Tensho-Edition
 powershell -ExecutionPolicy Bypass -File dist\build-aegisub.ps1 -SkipTests
-powershell -ExecutionPolicy Bypass -File dist\build.ps1 -Version 0.5.0 -AegisubSource local
+powershell -ExecutionPolicy Bypass -File dist\build.ps1 -Version 0.6.0 -AegisubSource local
 ```
 
 Run `build-aegisub.ps1` from Git Bash (it uses `env` from Git for the portable step). The installer ends up in `dist-build\out\`.
@@ -55,7 +57,7 @@ Run `build-aegisub.ps1` from Git Bash (it uses `env` from Git for the portable s
 | :--- | :--- |
 | `aegisub/` | The Aegisub fork (C++), branch `tensho` |
 | `renderer/` | YouTube preview (TypeScript) |
-| `companion/` | Preview service and YTT export (.NET) |
+| `companion/` | Preview service, YTT export and YouTube subtitles (.NET) |
 | `automation/` | Lua glue between Aegisub and the preview |
 | `dist/` | Build scripts, installer, themes |
 
@@ -79,18 +81,20 @@ Ele tem instalação e configuração próprias, então convive com um Aegisub c
 
 - **Prévia do YouTube** ao lado do vídeo, nas visões PC, Android e iOS, acompanhando o play, a busca e o avanço por quadro.
 - **Exportar YTT** com o YTSubConverter, com as mesmas opções por estilo (sombras, destaque do karaokê, imagem de fundo). O `.ytt` vai para a pasta do `.ass`. Botão na barra ou <kbd>Ctrl+Shift+Y</kbd>.
+- **Legendas do YouTube.** Conecte o canal, veja os vídeos e as faixas de legenda, e envie, substitua ou baixe legendas sem sair do programa. Para o canal de outra pessoa, mande um link ao artista e ele aprova o acesso pela conta dele.
 - **TenshoScripts integrado** num painel lateral, com favoritas em <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd> e prévia ao vivo nas janelas das ferramentas. As exclusivas continuam pedindo a chave de licença.
 - **Modos Foco e Clássico.** O Foco esconde o que quase ninguém usa; o Clássico mostra tudo.
 - **Temas** escuro e claro, que pintam também a grade, o áudio e o vídeo, além do visual original.
 - **Paleta de comandos** em <kbd>Ctrl+Space</kbd>.
 - **Redimensionador de vídeo**, para legendar em 1080p com fonte em 720p ou 4K.
+- **Velocidade de reprodução** de 25% a 200%, mantendo o tom do áudio.
 - **Atalhos de linha:** <kbd>Ctrl+Q</kbd>/<kbd>Ctrl+E</kbd> inserem antes/depois, <kbd>Ctrl+Shift+Q</kbd>/<kbd>Ctrl+Shift+E</kbd> inserem no tempo do vídeo, <kbd>Ctrl+D</kbd> duplica, <kbd>Alt+D</kbd>/<kbd>Ctrl+Shift+D</kbd> dividem antes/depois do quadro atual. Todos podem ser trocados em *Preferências → Atalhos*.
 
 ### Instalação
 
 Windows 10 (versão 1809 / build 17763 ou mais nova) ou Windows 11, 64 bits. O companion é self-contained em .NET 8 LTS, escolhido pela compatibilidade com Windows 10. A prévia usa o WebView2 Runtime: o Windows 11 já vem com ele, mas no Windows 10 pode ser preciso instalá-lo à parte em https://developer.microsoft.com/microsoft-edge/webview2/ (o instalador verifica e avisa).
 
-1. Baixe o `AegisubTenshoEdition-<versão>-setup.exe` em [Releases](../../releases).
+1. Baixe o `AegisubTenshoEdition-<versão>-setup.exe` em [Releases](../../releases). No Windows 10, pegue o `AegisubTenshoEdition-<versão>-win10-setup.exe`: é o mesmo programa e ajuda a baixar o WebView2 Runtime se ele faltar.
 2. Execute. Não precisa de administrador; instala para o usuário atual.
 3. Os arquivos `.ass` e `.ssa` passam a abrir no Tensho Edition, com ícone próprio.
 

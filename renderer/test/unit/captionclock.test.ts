@@ -55,12 +55,12 @@ describe('CaptionClock (legenda segue o quadro mostrado)', () => {
 describe('syncVideo com vídeo pesado', () => {
   const v = (currentTime: number, extra = {}) => ({ currentTime, paused: false, hasVideo: true, ...extra });
   it('seek em curso: não reinicia o seek a cada mensagem do host', () => {
-    expect(syncVideo({ t: 10.05, playing: true }, v(10, { seeking: true }), 24)).toEqual({ seek: null, transport: null });
+    expect(syncVideo({ t: 10.05, playing: true }, v(10, { seeking: true }), 24)).toEqual({ seek: null, transport: null, nudge: 1 });
   });
   it('esperando dados: espera o buffer em vez de refazer o seek', () => {
-    expect(syncVideo({ t: 10.5, playing: true }, v(10, { stalled: true }), 24)).toEqual({ seek: null, transport: null });
+    expect(syncVideo({ t: 10.5, playing: true }, v(10, { stalled: true }), 24)).toEqual({ seek: null, transport: null, nudge: 1 });
   });
   it('o usuário pulou para longe: interrompe e vai ao novo ponto', () => {
-    expect(syncVideo({ t: 60, playing: true }, v(10, { stalled: true }), 24)).toEqual({ seek: 60, transport: null });
+    expect(syncVideo({ t: 60, playing: true }, v(10, { stalled: true }), 24)).toEqual({ seek: 60, transport: null, nudge: 1 });
   });
 });

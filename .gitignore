@@ -15,3 +15,7 @@ docs/img/etapa-*/
 spikes/
 reference-kit/captures/
 tools/lua-mock/
+
+# cliente OAuth do Google (entra no instalador, nao no git)
+youtube-client.json
+client_secret_*.json

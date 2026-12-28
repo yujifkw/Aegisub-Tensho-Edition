@@ -1,6 +1,7 @@
 # Gera dist-build\out\AegisubTenshoEdition-<versao>-setup.exe do zero (idempotente).
 # Uso: powershell -ExecutionPolicy Bypass -File dist\build.ps1 [-Version 0.1.0] [-BackendDir <pasta>]
 #   -NoSetup : monta so o stage de scripts (sem renderer, companion nem instalador); usado por release.ps1 -ScriptsOnly.
+#   Gera dois instaladores com o mesmo programa: o normal e o -win10 (ajuda a baixar o WebView2, que costuma faltar nele).
 #   -AppGuid : troca o AppId do instalador (builds de teste, para nao colidir com uma instalacao real).
 #   -AegisubSource zip|local : origem do Aegisub portatil. zip (padrao) = Migration Release 06 baixado;
 #     local = o build do nosso fork (rode dist\build-aegisub.ps1 antes; usa dist-build\aegisub-build\aegisub-portable).
@@ -121,6 +122,14 @@ if (Test-Path $comp) { Remove-Item $comp -Recurse -Force }
 Run dotnet @("publish", (Join-Path $root "companion"), "-c", "Release", "-r", "win-x64", "--self-contained", "true",
   "-p:DebugType=none", "-p:DebugSymbols=false", "-o", $comp)
 if (-not (Test-Path (Join-Path $comp "app\index.html"))) { throw "app\index.html ausente no companion publicado" }
+if (-not (Test-Path (Join-Path $comp "youtube-ui\index.html"))) { throw "youtube-ui\index.html ausente no companion publicado" }
+# cliente do Google (Legendas do YouTube): com dist\youtube-client.json os usuarios so conectam o canal; sem ele, cada um importa o seu
+$yt = Join-Path $PSScriptRoot "youtube-client.json"
+if (Test-Path $yt) {
+  if (-not (Get-Content $yt -Raw | ConvertFrom-Json).installed.client_id) { throw "dist\youtube-client.json nao e de um cliente 'App para computador'" }
+  Copy-Item $yt $comp -Force
+  Write-Host "  cliente do Google incluido"
+}
 Copy-Item $comp (Join-Path $stage "tensho\companion") -Recurse -Force
 if ($AegisubSource -eq "local") {
   # painel nativo do fork: o WebView2 do proprio Aegisub carrega o renderer de ?data\tensho\renderer (host virtual tensho.preview)
@@ -161,5 +170,8 @@ if (-not (Test-Path $Iscc)) { throw "ISCC.exe nao encontrado em $Iscc" }
 $isArgs = @("/Qp", "/DStageDir=$stage", "/DOutDir=$out", "/DAppVersion=$Version")
 if ($AppGuid) { $isArgs += "/DAppGuid=$AppGuid" }
 Run $Iscc ($isArgs + (Join-Path $PSScriptRoot "installer\TenshoEdition.iss"))
-$setup = Join-Path $out "AegisubTenshoEdition-$Version-setup.exe"
-Write-Host ("`nOK: {0} ({1:N1} MB)" -f $setup, ((Get-Item $setup).Length / 1MB)) -ForegroundColor Green
+Run $Iscc ($isArgs + "/DWin10" + (Join-Path $PSScriptRoot "installer\TenshoEdition.iss"))
+foreach ($s in "", "-win10") {
+  $setup = Join-Path $out "AegisubTenshoEdition-$Version$s-setup.exe"
+  Write-Host ("`nOK: {0} ({1:N1} MB)" -f $setup, ((Get-Item $setup).Length / 1MB)) -ForegroundColor Green
+}

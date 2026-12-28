@@ -116,7 +116,10 @@ if ($ScriptsOnly) {
   $setup = Join-Path $out "AegisubTenshoEdition-$Version-setup.exe"
   if (-not (Test-Path $setup)) { throw "Instalador nao encontrado: $setup" }
   $packages["setup"] = Pkg $setup "$BaseUrl/$(Split-Path $setup -Leaf)" $Version
-  $files = @($setup, $zip)
+  # o -win10 e o mesmo programa: vai junto no release, mas a atualizacao automatica usa sempre o normal
+  $setup10 = Join-Path $out "AegisubTenshoEdition-$Version-win10-setup.exe"
+  if (-not (Test-Path $setup10)) { throw "Instalador do Windows 10 nao encontrado: $setup10" }
+  $files = @($setup, $setup10, $zip)
 }
 $packages["scripts"] = Pkg $zip "$BaseUrl/$(Split-Path $zip -Leaf)" $Version
 

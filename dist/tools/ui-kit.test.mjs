@@ -70,6 +70,11 @@ test('cores: ida e volta com alfa cru', () => {
   assert.deepEqual(H.colorIn('#FF8040', false), { hex: '#FF8040', alpha: 0 });
   assert.deepEqual(H.colorIn('#FF804080', true), { hex: '#FF8040', alpha: 128 });
   assert.deepEqual(H.colorIn('lixo', true), { hex: '#000000', alpha: 0 });
+  assert.deepEqual(H.parseHex('ff8040', false, 0), { hex: '#FF8040', alpha: 0 });
+  assert.deepEqual(H.parseHex(' #f84 ', false, 0), { hex: '#FF8844', alpha: 0 });
+  assert.deepEqual(H.parseHex('#FF8040', true, 64), { hex: '#FF8040', alpha: 64 });   // sem alfa digitado, mantém o atual
+  assert.deepEqual(H.parseHex('#FF804080', true, 0), { hex: '#FF8040', alpha: 128 });
+  for (const bad of ['', '#', '#12', '#12345', 'vermelho', '#FF804080']) assert.equal(H.parseHex(bad, false, 0), null, bad);
   assert.equal(H.colorOut('#ff8040', 0, false), '#FF8040');
   assert.equal(H.colorOut('#FF8040', 128, true), '#FF804080');
   assert.equal(H.colorOut('#FF8040', 5, true), '#FF804005');
@@ -708,4 +713,20 @@ test('2.12: faixa vertical do grafico Bezier acompanha a curva', () => {
   assert.ok(near(H.curveYRange([0, 0, 1, 1]), [-0.08, 1.08]));          // Linear
   assert.ok(near(H.curveYRange([0.42, 0, 0.58, 1]), [-0.08, 1.08]));    // Ease in-out
   assert.ok(near(H.curveYRange([0.34, 1.56, 0.64, 1]), [-0.08, 1.64])); // Back out: so cresce para cima
+});
+
+// O exe embute ui_kit_data.inc, nao os arquivos da pasta: sem rodar o generate.py, a mudanca nao chega ao usuario.
+test('ui_kit_data.inc esta em dia com kit.js, kit.css, preview.lua e os layouts', () => {
+  const dir = new URL('../../aegisub/src/tensho/', import.meta.url);
+  const inc = readFileSync(new URL('ui_kit_data.inc', dir), 'utf8');
+  const embedded = (ident) => {
+    const m = inc.match(new RegExp(`kUiKit_${ident}\\[\\] = \\{([\\s\\S]*?)\\s0\\};`));
+    return Buffer.from(m[1].split(',').map((x) => x.trim()).filter(Boolean).map(Number)).toString('utf8');
+  };
+  const file = (f) => readFileSync(new URL('ui-kit/' + f, dir), 'utf8').replace(/\r\n/g, '\n');
+  for (const f of ['index.html', 'kit.css', 'kit.js', 'preview.lua'])
+    assert.ok(embedded(f.replace('.', '_')) === file(f), `${f} mudou: rode python aegisub/src/tensho/ui-kit/generate.py`);
+  const layouts = JSON.parse(embedded('layouts_js').replace(/^window\.__tensho_layouts = /, '').replace(/;\n$/, ''));
+  for (const f of readdirSync(new URL('ui-kit/layouts/', dir)).filter((x) => x.endsWith('.json')))
+    assert.deepEqual(layouts[f.replace('.json', '')], JSON.parse(file('layouts/' + f)), `${f} mudou: rode o generate.py`);
 });

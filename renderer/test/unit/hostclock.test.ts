@@ -6,22 +6,35 @@ const v = (currentTime: number, paused: boolean, hasVideo = true) => ({ currentT
 
 describe('syncVideo (relógio do host)', () => {
   it('sem vídeo não faz nada', () => {
-    expect(syncVideo({ t: 5, playing: true }, v(0, true, false), FPS)).toEqual({ seek: null, transport: null });
+    expect(syncVideo({ t: 5, playing: true }, v(0, true, false), FPS)).toEqual({ seek: null, transport: null, nudge: 1 });
   });
-  it('tocando: não mexe se a diferença é menor que 1 frame', () => {
-    expect(syncVideo({ t: 10, playing: true }, v(10.03, false), FPS)).toEqual({ seek: null, transport: null });
+  it('tocando: não mexe se a diferença é menor que meio frame', () => {
+    expect(syncVideo({ t: 10, playing: true }, v(10.015, false), FPS)).toEqual({ seek: null, transport: null, nudge: 1 });
   });
-  it('tocando: corrige se passa de 1 frame', () => {
-    expect(syncVideo({ t: 10, playing: true }, v(10.1, false), FPS)).toEqual({ seek: 10, transport: null });
+  it('tocando: salto vira seek', () => {
+    expect(syncVideo({ t: 10, playing: true }, v(10.4, false), FPS)).toEqual({ seek: 10, transport: null, nudge: 1 });
+    expect(syncVideo({ t: 10, playing: true }, v(10.4, false), FPS, 2).seek).toBeNull();
+  });
+  it('tocando: atraso pequeno acerta pela velocidade, sem seek, e converge', () => {
+    for (const speed of [0.25, 1, 2]) {
+      let host = 10, video = 9.85;
+      for (let i = 0; i < 24 * 4; i++) {
+        const a = syncVideo({ t: host, playing: true }, v(video, false), FPS, speed);
+        expect(a.seek).toBeNull();
+        expect(Math.abs(a.nudge - 1)).toBeLessThanOrEqual(0.15);
+        host += speed / 24; video += (speed * a.nudge) / 24;
+      }
+      expect(Math.abs(host - video)).toBeLessThan(speed < 1 ? 0.06 : 1 / FPS);
+    }
   });
   it('tocando com o vídeo parado: dá play', () => {
     expect(syncVideo({ t: 10, playing: true }, v(10, true), FPS).transport).toBe('play');
   });
   it('parado: pausa o vídeo e vai ao frame exato', () => {
-    expect(syncVideo({ t: 3.5, playing: false }, v(3.4, false), FPS)).toEqual({ seek: 3.5, transport: 'pause' });
+    expect(syncVideo({ t: 3.5, playing: false }, v(3.4, false), FPS)).toEqual({ seek: 3.5, transport: 'pause', nudge: 1 });
   });
   it('parado e já no ponto: nada a fazer', () => {
-    expect(syncVideo({ t: 3.5, playing: false }, v(3.5, true), FPS)).toEqual({ seek: null, transport: null });
+    expect(syncVideo({ t: 3.5, playing: false }, v(3.5, true), FPS)).toEqual({ seek: null, transport: null, nudge: 1 });
   });
 });
 

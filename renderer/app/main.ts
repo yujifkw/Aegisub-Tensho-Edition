@@ -105,6 +105,8 @@ let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 const hasVideo = (): boolean => !!video.currentSrc && video.readyState >= 1 && !video.error;
 // O vídeo travou (buffer vazio): `waiting` liga, `playing`/`canplay`/`seeked`/`loadstart` desligam.
 let videoWaiting = false;
+/** Velocidade escolhida; o playbackRate pode sair dela por instantes para alcançar o host. */
+let speed = 1;
 const captionClock = new CaptionClock();
 const mediaSnapshot = (): MediaSnapshot => ({
   currentTime: video.currentTime, seeking: video.seeking, readyState: video.readyState,
@@ -130,7 +132,8 @@ function flushSeek(): void {
 function applyHostTime(): void {
   const snap = mediaSnapshot();
   const a = syncVideo({ t: hostT, playing: hostPlaying },
-    { currentTime: video.currentTime, paused: video.paused, hasVideo: hasVideo(), seeking: snap.seeking, stalled: isStalled(snap) && !snap.seeking }, fps);
+    { currentTime: video.currentTime, paused: video.paused, hasVideo: hasVideo(), seeking: snap.seeking, stalled: isStalled(snap) && !snap.seeking }, fps, speed);
+  if (video.playbackRate !== speed * a.nudge) video.playbackRate = speed * a.nudge;
   if (a.seek !== null) { restoreTime = null; video.currentTime = a.seek; }
   if (a.transport === 'play') void video.play().catch(() => {});
   else if (a.transport === 'pause') video.pause();
@@ -166,7 +169,7 @@ function loadFonts(): Promise<unknown> {
 }
 
 function persistSettings(): void {
-  send({ type: 'settings', view, viewer: viewerSel.value, controls: controlsChk.checked, speed: video.playbackRate, loop: loopOn });
+  send({ type: 'settings', view, viewer: viewerSel.value, controls: controlsChk.checked, speed, loop: loopOn });
 }
 
 // ---- layout: player no tamanho real da visão, escalado para a janela ----
@@ -256,8 +259,9 @@ function setLoop(on: boolean, save = true): void {
 }
 
 function setSpeed(v: number, save = true): void {
-  if (hostClock) v = 1;   // o Aegisub só toca em velocidade normal
   const sp = (SPEEDS as readonly number[]).includes(v) ? v : 1;
+  video.defaultPlaybackRate = sp;   // trocar de arquivo volta o playbackRate a este
+  speed = sp;
   video.playbackRate = sp;
   speedSel.value = String(sp);
   if (save) persistSettings();
@@ -359,8 +363,15 @@ function setYtt(text: string): void {
   updateFooter();
 }
 
-function setVideo(url: string): void {
-  document.body.classList.toggle('novideo', !url);
+/** `color`: vídeo fictício do Aegisub. Não há arquivo, mas as legendas aparecem sobre a cor dele. */
+/** `check`: segunda cor e tamanho do vídeo fictício xadrez (casas de 8 px do vídeo, na escala em que ele aparece). */
+function setVideo(url: string, color = '', check?: { color2: string; w: number; h: number }): void {
+  document.body.classList.toggle('novideo', !url && !color);
+  document.body.classList.toggle('solid', !url && !!color);
+  document.body.style.setProperty('--solid', color || '#000');
+  const on = !url && check && check.w > 0 && check.h > 0;
+  document.body.style.setProperty('--check', on ? `repeating-conic-gradient(${check.color2} 0 25%, ${color} 0 50%)` : 'none');
+  document.body.style.setProperty('--check-size', on ? `${1600 / check.w}% ${1600 / check.h}%` : 'auto');
   if (!url) {
     // vídeo fechado no host: volta ao fundo preto
     if (video.getAttribute('src')) { video.removeAttribute('src'); video.load(); }
@@ -438,17 +449,17 @@ function onHostMessage(m: any): void {
       if (typeof m.ms === 'number') convEl.textContent = `conversão: ${Math.round(m.ms)} ms`;
       updateFooter();
       break;
-    case 'video': setVideo(String(m.url ?? '')); break;
+    case 'video': setVideo(String(m.url ?? ''), String(m.color ?? ''), m.color2 ? { color2: String(m.color2), w: Number(m.w), h: Number(m.h) } : undefined); break;
+    case 'speed': setSpeed(Number(m.speed) || 1, false); break;   // a velocidade é a do Aegisub
     case 'seek': restoreTime = null; video.currentTime = Number(m.t) || 0; break;
     case 'mode':
-      // painel nativo: tempo do host, sem velocidade nem repetir
+      // painel nativo: tempo e velocidade do host, sem repetir
       if (typeof m.host === 'boolean') {
         hostClock = m.host;
         video.muted = hostClock;   // o som é do Aegisub
         document.body.classList.toggle('hosted', hostClock);
-        speedSel.disabled = hostClock;
         loopBtn.disabled = hostClock;
-        if (hostClock) { loopOn = false; loopRange = null; loopBtn.classList.remove('on'); video.playbackRate = 1; speedSel.value = '1'; }
+        if (hostClock) { loopOn = false; loopRange = null; loopBtn.classList.remove('on'); }
       }
       if (typeof m.diag === 'boolean') diagOn = m.diag;
       if (typeof m.emptyText === 'string') $('novideo').textContent = m.emptyText;
@@ -492,7 +503,11 @@ document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) =>
   b.addEventListener('click', () => { setView(b.dataset.view as ViewName); b.blur(); }));
 viewerSel.addEventListener('change', () => { lastKey = ''; persistSettings(); });
 controlsChk.addEventListener('change', () => { lastKey = ''; persistSettings(); });
-speedSel.addEventListener('change', () => { setSpeed(Number(speedSel.value)); speedSel.blur(); });
+speedSel.addEventListener('change', () => {
+  if (hostClock) send({ type: 'cmd', action: 'speed', t: Number(speedSel.value) });   // o Aegisub muda e avisa de volta
+  else setSpeed(Number(speedSel.value));
+  speedSel.blur();
+});
 loopBtn.addEventListener('click', () => { setLoop(!loopOn); loopBtn.blur(); });
 
 /** Botão da barra: faz a ação e tira o foco (senão a barra de espaço clicaria de novo no botão). */
@@ -563,7 +578,7 @@ if (!host) {
 // ganchos para teste automatizado no navegador (o host não os usa)
 (window as any).__tensho = {
   setView, setLoop, setSpeed, loadVideo: (url: string) => { video.src = url; }, loadYtt: setYtt,
-  get state() { return { view, loopOn, loopRange, fps, t: video.currentTime, speed: video.playbackRate, paused: video.paused, hostClock, hostT, hostPlaying }; },
+  get state() { return { view, loopOn, loopRange, fps, t: video.currentTime, speed, paused: video.paused, hostClock, hostT, hostPlaying }; },
 };
 
 document.body.classList.add('novideo');   // até o host mandar um vídeo (só aparece no modo embutido)

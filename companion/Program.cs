@@ -54,6 +54,10 @@ internal static class Program
         if (args.Contains("--export-ytt"))
             return TenshoEdition.Companion.Service.ExportMode.Run(args);
 
+        // Legendas do YouTube: gerenciador das legendas dos canais conectados (janela e mutex próprios)
+        if (args.Contains("--youtube"))
+            return TenshoEdition.Companion.YouTube.YouTubeForm.Run(args);
+
         // modo de teste: atualiza sem janela, sem mutex e sem WebView2
         if (args.Contains("--apply-update-noninteractive"))
         {

@@ -73,6 +73,7 @@
     body.embedded footer { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--ui-surface) 85%, transparent); }
     body.embedded footer:empty { display: none; }
     #novideo { display: none; position: absolute; inset: 0; z-index: 10; align-items: center; justify-content: center; color: var(--ui-text2); font-size: 15px; text-align: center; padding: 20px; }
+    body.solid #frame { background: var(--check, none) 0 0 / var(--check-size, auto) var(--solid, #000); } body.solid #frame video { background: none; }   /* vídeo fictício: a cor dele */
     body.embedded.novideo #novideo { display: flex; }
     body.embedded.novideo #device { display: none; }
   </style>
@@ -138,7 +139,7 @@
       <button id="fwd5" title="Avançar 5 s (Shift+Seta direita, L)">+5 s</button>
       <button id="nextSub" title="Próxima legenda (Ctrl+Seta direita)">Leg &#9654;|</button>
       <label title="Velocidade de reprodução">Vel.
-        <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>
+        <select id="speed"><option>0.25</option><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select>
       </label>
       <button id="loop" title="Repetir a legenda sob o cursor (R)">Repetir legenda</button>
       <input id="time" type="text" value="0:00.00" spellcheck="false" title="Tempo atual. Digite 1:39.20 (ou segundos, ou um número de frame inteiro) e Enter." />

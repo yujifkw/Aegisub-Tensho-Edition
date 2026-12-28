@@ -1,4 +1,4 @@
-; Instalador do Aegisub Tensho Edition. Compilado por dist\build.ps1:
+﻿; Instalador do Aegisub Tensho Edition. Compilado por dist\build.ps1:
 ;   ISCC /DStageDir=<stage> /DOutDir=<out> /DAppVersion=0.1.0 TenshoEdition.iss
 #ifndef AppVersion
   #define AppVersion "0.1.0"
@@ -18,6 +18,15 @@
   #define NumVersion AppVersion
 #endif
 
+; Win10 (build.ps1 gera os dois): instalador com o sufixo -win10. O programa e o mesmo; muda so a ajuda com o WebView2,
+; que no Windows 10 costuma faltar: em vez de so avisar, oferece abrir a pagina da Microsoft.
+#ifdef Win10
+  #define Sufixo "-win10"
+  #define DoSistema " - Windows 10"
+#else
+  #define Sufixo ""
+  #define DoSistema ""
+#endif
 ; GUID do AppId. So muda em builds de teste (build.ps1 -AppGuid), para nao se confundir com uma instalacao real.
 #ifndef AppGuid
   #define AppGuid "6F1A3C52-8E4D-4B97-A1D0-7C2E9B5F3A18"
@@ -36,7 +45,7 @@ UsePreviousAppDir=yes
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 OutputDir={#OutDir}
-OutputBaseFilename=AegisubTenshoEdition-{#AppVersion}-setup
+OutputBaseFilename=AegisubTenshoEdition-{#AppVersion}{#Sufixo}-setup
 Compression=lzma2/ultra
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -45,7 +54,13 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 UninstallDisplayIcon={app}\aegisub.exe
 UninstallDisplayName=Aegisub Tensho Edition
-WizardStyle=modern
+; visual do Tensho: sempre escuro, mascote no Bem-vindo e na Conclusao. As imagens saem de arte\gerar.py
+WizardStyle=modern dark windows11 hidebevels
+WizardBackColor=#0a0a0c
+WizardBackImageFile=arte\fundo.png
+WizardImageFile=arte\lateral-164.png,arte\lateral-246.png,arte\lateral-328.png,arte\lateral-492.png
+WizardSmallImageFile=arte\topo-58.png,arte\topo-87.png,arte\topo-116.png,arte\topo-174.png
+DisableWelcomePage=no
 LicenseFile={#StageDir}\licencas\Aegisub-LICENCE.txt
 SetupIconFile=..\files\icons\aegisub-tensho.ico
 ; avisa o Explorer para recarregar os icones dos arquivos associados
@@ -56,10 +71,12 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "startmenu"; Description: "Criar atalho no Menu Iniciar / Create a Start Menu shortcut"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startmenu"; Description: "{cm:StartMenuShortcut}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
+Source: "arte\titulo.ttf"; Flags: dontcopy
+Source: "arte\lateral-pe.png"; Flags: dontcopy
 ; config.json e hotkey.json: so se nao existirem (preserva a personalizacao do usuario).
 ; uninsneveruninstall: quem decide apagar e a pergunta do desinstalador.
 Source: "{#StageDir}\config.json"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
@@ -102,15 +119,134 @@ Filename: "{app}\aegisub.exe"; Description: "{cm:LaunchProgram,Aegisub Tensho Ed
 ; Atualizacao pelo companion (silenciosa): reabre o companion no fim quando ele pede com /RELAUNCH=1.
 Filename: "{app}\tensho\companion\TenshoPreview.exe"; Flags: nowait skipifnotsilent; Check: RelaunchRequested
 
+[Messages]
+brazilianportuguese.WelcomeLabel1=Aegisub Tensho Edition
+english.WelcomeLabel1=Aegisub Tensho Edition
+brazilianportuguese.WelcomeLabel2=O Aegisub feito para legendas de edits, AMVs e nerdcore no YouTube.%n%nVersão {#AppVersion}{#DoSistema}%n%nSe o Aegisub estiver aberto, salve o seu trabalho e feche antes de continuar.
+english.WelcomeLabel2=The Aegisub made for subtitling YouTube edits, AMVs and nerdcore.%n%nVersion {#AppVersion}{#DoSistema}%n%nIf Aegisub is open, save your work and close it before you continue.
+brazilianportuguese.FinishedHeadingLabel=Tudo pronto
+english.FinishedHeadingLabel=All set
+
 [CustomMessages]
-brazilianportuguese.NoWebView2=O WebView2 Runtime nao foi encontrado. Ele e necessario so para a janela de Preview YT (o Aegisub funciona normalmente sem ele).%n%nBaixe em: https://developer.microsoft.com/microsoft-edge/webview2/
+brazilianportuguese.StartMenuShortcut=Criar atalho no Menu Iniciar
+english.StartMenuShortcut=Create a Start Menu shortcut
+brazilianportuguese.NoWebView2=O WebView2 Runtime não foi encontrado. Ele é necessário só para a janela de Preview YT (o Aegisub funciona normalmente sem ele).%n%nBaixe em: https://developer.microsoft.com/microsoft-edge/webview2/
 english.NoWebView2=The WebView2 Runtime was not found. It is only needed for the Preview YT window (Aegisub works normally without it).%n%nDownload it at: https://developer.microsoft.com/microsoft-edge/webview2/
-brazilianportuguese.AskPurge=Apagar tambem os seus dados (configuracao, atalhos, catalogo, logs e backups) na pasta de instalacao?%n%nEscolha Nao para mante-los.
+brazilianportuguese.GetWebView2=Falta um componente da Microsoft, o WebView2 Runtime. Sem ele a prévia do YouTube e a janela Legendas do YouTube não abrem; o resto do Aegisub funciona normalmente.%n%nAbrir a página da Microsoft para baixar? Lá, escolha Evergreen Bootstrapper.
+english.GetWebView2=A Microsoft component is missing: the WebView2 Runtime. Without it the YouTube preview and the YouTube subtitles window will not open; the rest of Aegisub works normally.%n%nOpen the Microsoft page to download it? There, choose Evergreen Bootstrapper.
+brazilianportuguese.AskPurge=Apagar também os seus dados (configuração, atalhos, catálogo, logs e backups) na pasta de instalação?%n%nEscolha Não para mantê-los.
 english.AskPurge=Also delete your data (settings, hotkeys, catalog, logs and backups) in the install folder?%n%nChoose No to keep them.
 
 [Code]
 var
   ExistingInstall: Boolean;
+  ArtFoot, BarFill: TBitmapImage;
+  BarWidth: Integer;
+
+// ---- icone na barra de tarefas ----
+// O Inno roda o assistente de um arquivo .tmp, e barras alternativas (Smooth e outras) mostram o icone do arquivo, nao o
+// da janela: aparece uma folha em branco. Com janela, o assistente roda de uma copia .exe dele mesmo e este processo so
+// espera. Qualquer falha segue pelo caminho normal; no modo silencioso (atualizacao) nada disto acontece.
+function InitializeSetup: Boolean;
+var
+  Exe: String;
+  Code: Integer;
+begin
+  Result := True;
+  if WizardSilent or (ExpandConstant('{param:ICONE|}') = '1') or (CompareText(ExtractFileExt(ParamStr(0)), '.tmp') <> 0) then
+    exit;
+  Exe := ChangeFileExt(ParamStr(0), '.exe');
+  if FileExists(Exe) or not FileCopy(ParamStr(0), Exe, True) then
+    exit;
+  // o idioma ja foi escolhido: a copia nao pergunta de novo
+  if Exec(Exe, GetCmdTail + ' /ICONE=1 /LANG=' + ActiveLanguage, '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
+    Result := False;
+  DeleteFile(Exe);
+end;
+
+// ---- visual: titulos na Montserrat, carregada so para este processo ----
+function AddFontResourceEx(Name: String; Flags: LongWord; Reserved: LongWord): Integer;
+  external 'AddFontResourceExW@gdi32.dll stdcall';
+
+procedure TitleFont(L: TNewStaticText; Size: Integer);
+begin
+  L.Font.Name := 'Tensho Titulo';
+  L.Font.Style := [];
+  L.Font.Size := Size;
+  L.Font.Color := $EEF2F4;   // #F4F2EE (BGR)
+end;
+
+// a arte lateral continua atras da faixa dos botoes
+procedure AddArtFoot;
+begin
+  ExtractTemporaryFile('lateral-pe.png');
+  ArtFoot := TBitmapImage.Create(WizardForm);
+  ArtFoot.Parent := WizardForm;
+  ArtFoot.Left := 0;
+  ArtFoot.Top := WizardForm.OuterNotebook.Top + WizardForm.OuterNotebook.Height;
+  ArtFoot.Width := WizardForm.WizardBitmapImage.Width;
+  ArtFoot.Height := WizardForm.ClientHeight - ArtFoot.Top;
+  ArtFoot.Stretch := True;
+  ArtFoot.PngImage.LoadFromFile(ExpandConstant('{tmp}\lateral-pe.png'));
+end;
+
+// barra de progresso carmesim: a do tema e azul e nao aceita outra cor
+function AddBar(Color: TColor): TBitmapImage;
+begin
+  Result := TBitmapImage.Create(WizardForm);
+  Result.Parent := WizardForm.InstallingPage;
+  Result.Left := WizardForm.ProgressGauge.Left;
+  Result.Top := WizardForm.StatusLabel.Top + WizardForm.StatusLabel.Height + ScaleY(12);
+  Result.Width := WizardForm.ProgressGauge.Width;
+  Result.Height := ScaleY(6);
+  Result.Stretch := True;
+  Result.Bitmap.Width := 1;
+  Result.Bitmap.Height := 1;
+  Result.Bitmap.Canvas.Pixels[0, 0] := Color;
+end;
+
+procedure AddProgressBar;
+begin
+  AddBar($362C2C);              // trilho #2C2C36
+  BarFill := AddBar($381DE1);   // #E11D38
+  BarWidth := BarFill.Width;
+  BarFill.Width := 0;
+  WizardForm.ProgressGauge.Visible := False;
+  WizardForm.FilenameLabel.Visible := False;
+end;
+
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+begin
+  if (BarFill <> nil) and (MaxProgress > 0) then
+    BarFill.Width := Round((1.0 * CurProgress / MaxProgress) * BarWidth);   // 1.0: sem ele a divisao e inteira
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if ArtFoot <> nil then
+    ArtFoot.Visible := (CurPageID = wpWelcome) or (CurPageID = wpFinished);
+end;
+
+procedure InitializeWizard;
+begin
+  if WizardSilent then exit;
+  try
+    AddArtFoot;
+    AddProgressBar;
+    ExtractTemporaryFile('titulo.ttf');
+    if AddFontResourceEx(ExpandConstant('{tmp}\titulo.ttf'), $10, 0) = 0 then exit;
+  except
+    exit;   // sem a fonte, os titulos ficam na fonte padrao
+  end;
+  TitleFont(WizardForm.WelcomeLabel1, 20);
+  TitleFont(WizardForm.FinishedHeadingLabel, 20);
+  TitleFont(WizardForm.PageNameLabel, 12);
+  // a fonte e mais alta que a padrao: o titulo ganha altura e alinha com o texto de baixo
+  WizardForm.PageNameLabel.Left := WizardForm.PageDescriptionLabel.Left;
+  WizardForm.PageNameLabel.Top := ScaleY(10);
+  WizardForm.PageNameLabel.Height := ScaleY(24);
+  WizardForm.PageDescriptionLabel.Top := ScaleY(35);
+end;
 
 function WebView2Installed: Boolean;
 var
@@ -187,6 +323,9 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   Handoff: String;
   HandoffPath: String;
+#ifdef Win10
+  Code: Integer;
+#endif
 begin
   HandoffPath := ExpandConstant('{app}\installer_config.json');
   if CurStep = ssInstall then
@@ -210,7 +349,12 @@ begin
     end;
 
     if (not WizardSilent) and (not WebView2Installed) then
+#ifdef Win10
+      if MsgBox(CustomMessage('GetWebView2'), mbConfirmation, MB_YESNO) = IDYES then
+        ShellExec('open', 'https://developer.microsoft.com/microsoft-edge/webview2/', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+#else
       MsgBox(CustomMessage('NoWebView2'), mbInformation, MB_OK);
+#endif
   end;
 end;
 

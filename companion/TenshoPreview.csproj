@@ -10,6 +10,8 @@
     <RootNamespace>TenshoEdition.Companion</RootNamespace>
     <AssemblyName>TenshoPreview</AssemblyName>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <!-- a barra de tarefas usa o ícone do .exe, não só o da janela -->
+    <ApplicationIcon>YouTube\youtube.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +20,14 @@
     <None Remove="tests\**" />
     <ProjectReference Include="..\third_party\YTSubConverter\YTSubConverter.Shared\YTSubConverter.Shared.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- página da janela Legendas do YouTube -->
+    <Content Include="youtube-ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- ícone da janela: o mesmo desenho do botão no Aegisub (YouTube com seta de envio) -->
+    <EmbeddedResource Include="YouTube\youtube.ico" LogicalName="youtube.ico" />
+    <InternalsVisibleTo Include="TenshoPreview.Tests" />
   </ItemGroup>
 
   <!-- página do preview (npm run build:app em renderer/) vai para <saída>\app -->
