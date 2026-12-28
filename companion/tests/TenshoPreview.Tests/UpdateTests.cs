@@ -271,6 +271,68 @@ public class SecurityTests : IDisposable
         }
         finally { Environment.SetEnvironmentVariable("TENSHO_SETTINGS_DIR", old == "" ? null : old); }
     }
+
+    private static List<System.Text.Json.Nodes.JsonObject> RunMode(InstallInfo? install, params string[] args)
+    {
+        using var ms = new MemoryStream();
+        TenshoEdition.Companion.Service.UpdateMode.Run(args, ms, install);
+        return System.Text.Encoding.UTF8.GetString(ms.ToArray()).Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(l)!).ToList();
+    }
+
+    [Fact]
+    public void Botao_checa_baixa_e_so_instala_o_arquivo_conferido()
+    {
+        string old = Environment.GetEnvironmentVariable("TENSHO_SETTINGS_DIR") ?? "";
+        Environment.SetEnvironmentVariable("TENSHO_SETTINGS_DIR", Path.Combine(_dir, "cfg-botao"));
+        try
+        {
+            string app = Path.Combine(_dir, "app-botao");
+            Directory.CreateDirectory(app);
+            File.WriteAllText(Path.Combine(app, "tensho-edition.json"), """{"version":"0.6.0"}""");
+            var install = InstallInfo.Load(app)!;
+            string setup = Path.Combine(_dir, "setup-novo.exe");
+            File.WriteAllText(setup, "instalador");
+            string manifest = Path.Combine(_dir, "latest.json");
+            void Publish(string version, string sha) => File.WriteAllText(manifest,
+                $$"""{"version":"{{version}}","notes_pt":"oi","notes_en":"hi","packages":{"setup":{"url":"{{new Uri(setup).AbsoluteUri}}","sha256":"{{sha}}","size":10} } }""");
+            var settings = new AppSettings { UpdateManifestUrl = new Uri(manifest).AbsoluteUri };
+            settings.Save();
+            string good = UpdatePolicy.Sha256Hex(setup);
+
+            Publish("0.7.0", good);
+            var check = Assert.Single(RunMode(install, "--update-check", "--lang", "en"));
+            Assert.Equal("full", (string?)check["kind"]);
+            Assert.Equal("0.7.0", (string?)check["version"]);
+            Assert.Equal("hi", (string?)check["notes"]);
+            Assert.Null(AppSettings.Load().LastUpdateCheck);   // não mexe nas 24 h do aviso do preview
+
+            var last = RunMode(install, "--update-download").Last();
+            Assert.Equal(good, (string?)last["sha256"]);
+            Assert.True(TenshoEdition.Companion.Service.UpdateMode.CanInstall((string?)last["setup"], good));
+            Assert.False(TenshoEdition.Companion.Service.UpdateMode.CanInstall((string?)last["setup"], new string('a', 64)));
+            Assert.False(TenshoEdition.Companion.Service.UpdateMode.CanInstall(setup, good));   // fora da pasta de downloads
+
+            Publish("0.6.0", good);
+            Assert.Equal("none", (string?)Assert.Single(RunMode(install, "--update-check"))["kind"]);
+            Assert.NotNull(RunMode(install, "--update-download").Last()["error"]);
+
+            Publish("0.8.0", new string('b', 64));
+            Assert.Contains("SHA-256", (string?)RunMode(install, "--update-download").Last()["error"]);
+
+            settings.AutoCheckUpdates = false;
+            settings.Save();
+            Assert.Equal("none", (string?)Assert.Single(RunMode(install, "--update-check"))["kind"]);
+        }
+        finally { Environment.SetEnvironmentVariable("TENSHO_SETTINGS_DIR", old == "" ? null : old); }
+    }
+
+    [Fact]
+    public void Botao_manda_o_instalador_reabrir_o_aegisub()
+    {
+        Assert.EndsWith("/DIR=\"C:\\App\" /RELAUNCH=aegisub /REOPEN=\"D:\\a b.ass\"", TenshoEdition.Companion.Service.UpdateMode.SetupArguments(@"C:\App", @"D:\a b.ass"));
+        Assert.EndsWith("/RELAUNCH=aegisub", TenshoEdition.Companion.Service.UpdateMode.SetupArguments(@"C:\App", null));
+    }
 }
 
 public class AutoCheckTests

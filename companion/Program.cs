@@ -58,6 +58,10 @@ internal static class Program
         if (args.Contains("--youtube"))
             return TenshoEdition.Companion.YouTube.YouTubeForm.Run(args);
 
+        // botão "Atualizar" da barra do Aegisub: checa, baixa e instala; sem mutex nem WebView2
+        if (TenshoEdition.Companion.Service.UpdateMode.Handles(args))
+            return TenshoEdition.Companion.Service.UpdateMode.Run(args);
+
         // modo de teste: atualiza sem janela, sem mutex e sem WebView2
         if (args.Contains("--apply-update-noninteractive"))
         {

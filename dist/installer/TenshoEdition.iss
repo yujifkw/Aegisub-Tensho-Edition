@@ -118,6 +118,8 @@ Filename: "{app}\aegisub.exe"; Description: "{cm:LaunchProgram,Aegisub Tensho Ed
 
 ; Atualizacao pelo companion (silenciosa): reabre o companion no fim quando ele pede com /RELAUNCH=1.
 Filename: "{app}\tensho\companion\TenshoPreview.exe"; Flags: nowait skipifnotsilent; Check: RelaunchRequested
+; Atualizacao pelo botao da barra do Aegisub: /RELAUNCH=aegisub reabre o Aegisub, com a legenda de /REOPEN="...".
+Filename: "{app}\aegisub.exe"; Parameters: "{code:ReopenParams}"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent runasoriginaluser; Check: RelaunchAegisub
 
 [Messages]
 brazilianportuguese.WelcomeLabel1=Aegisub Tensho Edition
@@ -263,6 +265,17 @@ end;
 function RelaunchRequested: Boolean;
 begin
   Result := ExpandConstant('{param:RELAUNCH|}') = '1';
+end;
+
+function RelaunchAegisub: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|}') = 'aegisub';
+end;
+
+function ReopenParams(Param: String): String;
+begin
+  Result := ExpandConstant('{param:REOPEN|}');
+  if Result <> '' then Result := '"' + Result + '"';
 end;
 
 function SelectedAppLanguage: String;
